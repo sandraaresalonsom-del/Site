@@ -1,0 +1,223 @@
+
+
+<!DOCTYPE html>
+
+<html lang="es">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Mis escritos - SiTe</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+
+    body {
+
+      margin: 0;
+
+      padding: 20px;
+
+      background: #f5f1eb;
+
+      color: #35413d;
+
+      font-family: Arial, sans-serif;
+
+    }
+
+    header {
+
+      text-align: center;
+
+      padding: 25px 10px;
+
+      background: #78968a;
+
+      color: white;
+
+      border-radius: 15px;
+
+    }
+
+    .caja {
+
+      max-width: 550px;
+
+      margin: 25px auto;
+
+      padding: 22px;
+
+      background: white;
+
+      border-radius: 15px;
+
+    }
+
+    .escrito {
+
+      padding: 16px;
+
+      margin: 15px 0;
+
+      background: #edf1ed;
+
+      border-radius: 12px;
+
+      white-space: pre-wrap;
+
+      overflow-wrap: anywhere;
+
+      line-height: 1.6;
+
+    }
+
+    .fecha {
+
+      font-size: 13px;
+
+      color: #68736d;
+
+      margin-bottom: 8px;
+
+    }
+
+    a {
+
+      color: #526f62;
+
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+<header>
+
+  <h1>SiTe</h1>
+
+  <p>Mis escritos</p>
+
+</header>
+
+<div class="caja">
+
+  <h2>Un espacio solo para ti</h2>
+
+  <p>
+
+    Aquí encontrarás los escritos que has decidido guardar.
+
+    Tú eliges cuándo volver a leerlos.
+
+  </p>
+
+  <p id="mensaje">Cargando tus escritos...</p>
+
+  <div id="lista"></div>
+
+  <p><a href="rincon.html">Volver a Mi rincón personal</a></p>
+
+</div>
+
+<script>
+
+const SUPABASE_URL = 'https://yayccluspgbxltlpfmzn.supabase.co';
+
+// Pega aquí tu misma clave pública de Supabase
+
+const SUPABASE_KEY = 'PEGA_AQUI_TU_CLAVE_PUBLICA';
+
+const supabaseClient = window.supabase.createClient(
+
+  SUPABASE_URL,
+
+  SUPABASE_KEY
+
+);
+
+async function cargarEscritos() {
+
+  const mensaje = document.getElementById('mensaje');
+
+  const lista = document.getElementById('lista');
+
+  const { data: { user }, error: errorUsuario } =
+
+    await supabaseClient.auth.getUser();
+
+  if (errorUsuario || !user) {
+
+    mensaje.textContent = 'Necesitas iniciar sesión para consultar tus escritos.';
+
+    return;
+
+  }
+
+  const { data, error } = await supabaseClient
+
+    .from('escritos')
+
+    .select('contenido, created_at')
+
+    .eq('user_id', user.id)
+
+    .order('created_at', { ascending: false });
+
+  if (error) {
+
+    mensaje.textContent = 'No se pudieron cargar tus escritos: ' + error.message;
+
+    return;
+
+  }
+
+  if (!data || data.length === 0) {
+
+    mensaje.textContent = 'Todavía no tienes escritos guardados.';
+
+    return;
+
+  }
+
+  mensaje.textContent = '';
+
+  data.forEach(function(escrito) {
+
+    const caja = document.createElement('div');
+
+    caja.className = 'escrito';
+
+    const fecha = document.createElement('div');
+
+    fecha.className = 'fecha';
+
+    fecha.textContent = new Date(escrito.created_at).toLocaleString('es-ES');
+
+    const contenido = document.createElement('div');
+
+    contenido.textContent = escrito.contenido;
+
+    caja.appendChild(fecha);
+
+    caja.appendChild(contenido);
+
+    lista.appendChild(caja);
+
+  });
+
+}
+
+cargarEscritos();
+
+</script>
+
+</body>
+
+</html>
