@@ -195,19 +195,59 @@ const supabaseClient = window.supabase.createClient(
 
   <script>
 
-    function guardarTexto() {
+async function guardarTexto() {
 
-      const texto = document.getElementById('texto').value.trim();
+  const texto = document.getElementById('texto').value.trim();
 
-      const mensaje = document.getElementById('mensaje');
+  const mensaje = document.getElementById('mensaje');
 
-      if (!texto) {
+  if (!texto) {
 
-        mensaje.textContent = 'Escribe algo antes de continuar.';
+    mensaje.textContent = 'Escribe algo antes de continuar.';
 
-        return;
+    return;
 
-      }
+  }
+
+  mensaje.textContent = 'Guardando tu escrito...';
+
+  const { data: { user }, error: errorUsuario } =
+
+    await supabaseClient.auth.getUser();
+
+  if (errorUsuario || !user) {
+
+    mensaje.textContent = 'Necesitas iniciar sesión para guardar tu escrito.';
+
+    return;
+
+  }
+
+  const { error } = await supabaseClient
+
+    .from('escritos')
+
+    .insert({
+
+      user_id: user.id,
+
+      texto: texto
+
+    });
+
+  if (error) {
+
+    mensaje.textContent = 'No se pudo guardar: ' + error.message;
+
+    return;
+
+  }
+
+  mensaje.textContent = 'Tu escrito se ha guardado de forma privada.';
+
+  document.getElementById('texto').value = '';
+
+}
 
       sessionStorage.setItem('miEscrito', texto);
 
