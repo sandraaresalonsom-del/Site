@@ -58,6 +58,42 @@
 
     }
 
+    textarea {
+
+      width: 100%;
+
+      box-sizing: border-box;
+
+      min-height: 130px;
+
+      padding: 12px;
+
+      border: 1px solid #cbd5ce;
+
+      border-radius: 10px;
+
+      font: inherit;
+
+    }
+
+    button {
+
+      padding: 11px 16px;
+
+      margin: 6px 4px 6px 0;
+
+      border: 0;
+
+      border-radius: 9px;
+
+      background: #78968a;
+
+      color: white;
+
+      cursor: pointer;
+
+    }
+
     .escrito {
 
       padding: 16px;
@@ -86,11 +122,7 @@
 
     }
 
-    a {
-
-      color: #526f62;
-
-    }
+    a { color: #526f62; }
 
   </style>
 
@@ -110,15 +142,21 @@
 
   <h2>Un espacio solo para ti</h2>
 
-  <p>
+  <p>Aquí puedes guardar tus escritos y volver a ellos cuando tú quieras.</p>
 
-    Aquí encontrarás los escritos que has decidido guardar.
+  <h3 id="tituloEditor">Guardar un escrito</h3>
 
-    Tú eliges cuándo volver a leerlos.
+  <textarea id="texto" placeholder="Escribe aquí lo que quieras guardar..."></textarea>
 
-  </p>
+  <br>
 
-  <p id="mensaje">Cargando tus escritos...</p>
+  <button type="button" onclick="guardarEscrito()">Guardar mi escrito</button>
+
+  <button type="button" id="cancelar" onclick="cancelarEdicion()" hidden>Cancelar modificación</button>
+
+  <p id="mensaje" role="status">Comprobando tu sesión...</p>
+
+  <h3>Mis escritos guardados</h3>
 
   <div id="lista"></div>
 
@@ -130,8 +168,6 @@
 
 const SUPABASE_URL = 'https://yayccluspgbxltlpfmzn.supabase.co';
 
-// Pega aquí tu misma clave pública de Supabase
-
 const SUPABASE_KEY = 'sb_publishable_XkVfHTjGqGwLXL_SQS-isQ_FX5jSP4R';
 
 const supabaseClient = window.supabase.createClient(
@@ -142,17 +178,21 @@ const supabaseClient = window.supabase.createClient(
 
 );
 
-async function cargarEscritos() {
+let usuarioActual = null;
 
-  const mensaje = document.getElementById('mensaje');
+let escritoEditando = null;
 
-  const lista = document.getElementById('lista');
+const mensaje = document.getElementById('mensaje');
 
-  const { data: { user }, error: errorUsuario } =
+const texto = document.getElementById('texto');
 
-    await supabaseClient.auth.getUser();
+const lista = document.getElementById('lista');
 
-  if (errorUsuario || !user) {
+async function iniciar() {
+
+  const { data, error } = await supabaseClient.auth.getUser();
+
+  if (error || !data.user) {
 
     mensaje.textContent = 'Necesitas iniciar sesión para consultar tus escritos.';
 
@@ -160,13 +200,25 @@ async function cargarEscritos() {
 
   }
 
+  usuarioActual = data.user;
+
+  await cargarEscritos();
+
+}
+
+async function cargarEscritos() {
+
+  lista.replaceChildren();
+
+  mensaje.textContent = 'Cargando tus escritos...';
+
   const { data, error } = await supabaseClient
 
     .from('escritos')
 
-    .select('contenido, created_at')
+    .select('id, contenido, created_at')
 
-    .eq('user_id', user.id)
+    .eq('user_id', usuarioActual.id)
 
     .order('created_at', { ascending: false });
 
@@ -204,9 +256,31 @@ async function cargarEscritos() {
 
     contenido.textContent = escrito.contenido;
 
-    caja.appendChild(fecha);
+    const editar = document.createElement('button');
 
-    caja.appendChild(contenido);
+    editar.type = 'button';
+
+    editar.textContent = 'Modificar';
+
+    editar.onclick = function() {
+
+      editarEscrito(escrito);
+
+    };
+
+    const borrar = document.createElement('button');
+
+    borrar.type = 'button';
+
+    borrar.textContent = 'Borrar';
+
+    borrar.onclick = function() {
+
+      borrarEscrito(escrito.id);
+
+    };
+
+    caja.append(fecha, contenido, editar, borrar);
 
     lista.appendChild(caja);
 
@@ -214,7 +288,137 @@ async function cargarEscritos() {
 
 }
 
-cargarEscritos();
+async function guardarEscrito() {
+
+  const contenido = texto.value.trim();
+
+  if (!contenido) {
+
+    mensaje.textContent = 'Escribe algo antes de guardar.';
+
+    return;
+
+  }
+
+  if (!usuarioActual) {
+
+    mensaje.textContent = 'Necesitas iniciar sesión.';
+
+    return;
+
+  }
+
+  let resultado;
+
+  if (escritoEditando) {
+
+    resultado = await supabaseClient
+
+      .from('escritos')
+
+      .update({ contenido: contenido })
+
+      .eq('id', escritoEditando)
+
+      .eq('user_id', usuarioActual.id);
+
+  } else {
+
+    resultado = await supabaseClient
+
+      .from('escritos')
+
+      .insert({
+
+        contenido: contenido,
+
+        user_id: usuarioActual.id
+
+      });
+
+  }
+
+  if (resultado.error) {
+
+    mensaje.textContent = 'No se pudo guardar: ' + resultado.error.message;
+
+    return;
+
+  }
+
+  texto.value = '';
+
+  cancelarEdicion();
+
+  mensaje.textContent = 'Tu escrito se ha guardado correctamente.';
+
+  await cargarEscritos();
+
+}
+
+function editarEscrito(escrito) {
+
+  escritoEditando = escrito.id;
+
+  texto.value = escrito.contenido;
+
+  document.getElementById('tituloEditor').textContent = 'Modificar mi escrito';
+
+  document.getElementById('cancelar').hidden = false;
+
+  texto.focus();
+
+  mensaje.textContent = 'Puedes modificar tu escrito.';
+
+}
+
+function cancelarEdicion() {
+
+  escritoEditando = null;
+
+  texto.value = '';
+
+  document.getElementById('tituloEditor').textContent = 'Guardar un escrito';
+
+  document.getElementById('cancelar').hidden = true;
+
+}
+
+async function borrarEscrito(id) {
+
+  if (!confirm('¿Seguro que quieres borrar este escrito? Esta acción no se puede deshacer.')) {
+
+    return;
+
+  }
+
+  const { error } = await supabaseClient
+
+    .from('escritos')
+
+    .delete()
+
+    .eq('id', id)
+
+    .eq('user_id', usuarioActual.id);
+
+  if (error) {
+
+    mensaje.textContent = 'No se pudo borrar: ' + error.message;
+
+    return;
+
+  }
+
+  if (escritoEditando === id) cancelarEdicion();
+
+  mensaje.textContent = 'El escrito se ha borrado.';
+
+  await cargarEscritos();
+
+}
+
+iniciar();
 
 </script>
 
