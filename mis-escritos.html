@@ -227,6 +227,31 @@ async function cargarEscritos() {
     mensaje.textContent = 'No se pudieron cargar tus escritos: ' + error.message;
 
     return;
+ async function cargarEscritos() {
+
+  lista.replaceChildren();
+
+  mensaje.textContent = 'Cargando tus escritos...';
+
+  const { data, error } = await supabaseClient
+
+    .from('escritos')
+
+    .select('id, contenido, created_at')
+
+    .eq('user_id', usuarioActual.id)
+
+    .order('created_at', { ascending: false });
+
+  if (error) {
+
+    mensaje.textContent = 'No se pudieron cargar tus escritos: ' + error.message;
+
+    return;
+
+  }
+
+  if (!data || data.length === 0) { 
 
   }
 
