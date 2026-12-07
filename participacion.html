@@ -92,32 +92,21 @@
 
     <h2>¿Cómo te gustaría participar?</h2>
 
-    <p>No tienes que contar nada si todavía no te apetece.</p>
+    <p>No tienes que contar nada si todavía no te apetece.</<label class="opcion">
 
-    <label class="opcion">
+  <input type="checkbox" name="modo" value="hablar">
 
-      <input type="radio" name="modo" value="hablar">
+  Quiero hablar y compartir lo que siento.
 
-      Quiero hablar y compartir lo que siento.
+</label>
 
-    </label>
+<label class="opcion">
 
-    <label class="opcion">
+  <input type="checkbox" name="modo" value="escuchar">
 
-      <input type="radio" name="modo" value="escuchar">
+  Prefiero escuchar y acompañar.
 
-      Prefiero escuchar y acompañar.
-
-    </label>
-
-    <label class="opcion">
-
-      <input type="radio" name="modo" value="ambas">
-
-      Quiero hablar y escuchar.
-
-    </label>
-
+</label>
     <button onclick="continuar()">Continuar</button>
 
     <p id="mensaje"></p>
@@ -126,30 +115,31 @@
 
   <script>
 
-    function continuar() {
+  function continuar() {
 
-      const seleccion = document.querySelector(
+  const selecciones = document.querySelectorAll(
 
-        'input[name="modo"]:checked'
+    'input[name="modo"]:checked'
 
-      );
+  );
 
-      if (!seleccion) {
+  if (selecciones.length === 0) {
 
-        document.getElementById('mensaje').textContent =
+    document.getElementById('mensaje').textContent =
 
-          'Elige cómo te gustaría participar.';
+      'Elige cómo te gustaría participar.';
 
-        return;
+    return;
 
-      }
+  }
 
-      sessionStorage.setItem('modoParticipacion', seleccion.value);
+  const modos = Array.from(selecciones).map(opcion => opcion.value);
 
-      window.location.href = 'temas.html';
+  sessionStorage.setItem('modoParticipacion', JSON.stringify(modos));
 
-    }
+  window.location.href = 'temas.html';
 
+}
   </script>
 
 </body>
