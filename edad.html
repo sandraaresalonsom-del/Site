@@ -84,6 +84,8 @@
 
   </style>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 </head>
 
 <body>
@@ -116,7 +118,20 @@
 
   <script>
 
-    function continuar() {
+    const supabaseUrl = 'https://yayccluspgbxltlpfmzn.supabase.co';
+
+    const supabaseKey = '
+sb_publishable_XkVfHTjGqGwLXL_SQS-isQ_FX5jSP4R';
+
+    const supabaseClient = window.supabase.createClient(
+
+      supabaseUrl,
+
+      supabaseKey
+
+    );
+
+    async function continuar() {
 
       const fecha = document.getElementById('nacimiento').value;
 
@@ -130,9 +145,23 @@
 
       }
 
-      const nacimiento = new Date(fecha + 'T12:00:00');
-
       const hoy = new Date();
+
+      const hoyLocal = new Date(
+
+        hoy.getTime() - hoy.getTimezoneOffset() * 60000
+
+      ).toISOString().slice(0, 10);
+
+      if (fecha > hoyLocal) {
+
+        mensaje.textContent = 'Comprueba la fecha indicada.';
+
+        return;
+
+      }
+
+      const nacimiento = new Date(fecha + 'T12:00:00');
 
       let edad = hoy.getFullYear() - nacimiento.getFullYear();
 
@@ -150,24 +179,71 @@
 
       }
 
-      if (nacimiento > hoy || edad < 0) {
+      const alias = sessionStorage.getItem('alias');
 
-        mensaje.textContent = 'Comprueba la fecha indicada.';
+      if (!alias) {
+
+        mensaje.textContent = 'No encontramos tu alias. Vuelve al paso anterior.';
 
         return;
 
       }
+
+      mensaje.textContent = 'Guardando tus datos...';
+
+      const { data: { user }, error: errorUsuario } =
+
+        await supabaseClient.auth.getUser();
+
+      if (errorUsuario || !user) {
+
+        mensaje.textContent = 'No encontramos tu sesión. Vuelve a iniciar sesión.';
+
+        return;
+
+      }
+
+      const franjaEdad = edad < 18 ? 'menor' : 'adulto';
+
+      const { error } = await supabaseClient
+
+        .from('perfiles')
+
+        .upsert({
+
+          id: user.id,
+
+          alias: alias,
+
+          "Fecha de nacimiento_at": fecha,
+
+          "Franja-edad": franjaEdad
+
+        }, {
+
+          onConflict: 'id'
+
+        });
+
+      if (error) {
+
+        mensaje.textContent = 'No se pudo guardar: ' + error.message;
+
+        return;
+
+      }
+
       sessionStorage.setItem('fechaNacimiento', fecha);
 
-      sessionStorage.setItem(
+      sessionStorage.setItem('franjaEdad', franjaEdad);
 
-        'franjaEdad',
+      mensaje.textContent = 'Tus datos se han guardado correctamente.';
 
-        edad < 18 ? 'menor' : 'adulto'
+      setTimeout(() => {
 
-      );
+        window.location.href = 'participacion.html';
 
-      window.location.href = 'participacion.html';
+      }, 1200);
 
     }
 
