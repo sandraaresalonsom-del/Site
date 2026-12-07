@@ -1,0 +1,195 @@
+
+
+<!DOCTYPE html>
+
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Mi alias - SiTe</title>
+
+<style>
+
+body {
+
+  margin: 0;
+
+  padding: 25px;
+
+  font-family: Arial, sans-serif;
+
+  background: #f5f1eb;
+
+  color: #35413d;
+
+}
+
+main {
+
+  max-width: 430px;
+
+  margin: 60px auto;
+
+  padding: 28px;
+
+  background: white;
+
+  border-radius: 18px;
+
+  text-align: center;
+
+}
+
+input, button {
+
+  width: 100%;
+
+  box-sizing: border-box;
+
+  padding: 14px;
+
+  margin: 10px 0;
+
+  border-radius: 10px;
+
+  font-size: 16px;
+
+}
+
+input { border: 1px solid #ccc; }
+
+button {
+
+  background: #78968a;
+
+  color: white;
+
+  border: none;
+
+  cursor: pointer;
+
+}
+
+#mensaje { margin-top: 15px; }
+
+</style>
+
+</head>
+
+<body>
+
+<main>
+
+<h1>Elige tu alias</h1>
+
+<p>¿Cómo quieres que te conozcan en SiTe?</p>
+
+<p>Tu nombre real y tu correo no serán tu nombre público.</p>
+
+<input
+
+  id="alias"
+
+  type="text"
+
+  maxlength="25"
+
+  placeholder="Escribe tu alias"
+
+  autocomplete="off"
+
+>
+
+<button onclick="guardarAlias()">Guardar mi alias</button>
+
+<p id="mensaje"></p>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+
+const SUPABASE_URL ="https://yayccluspgbxltlpfmzn.supabase.co";
+
+const SUPABASE_KEY ="sb_publishable_XkVfHTjGqGwLXL_SQS-isQ_FX5jSP4R";
+
+const supabaseClient = supabase.createClient(
+
+  SUPABASE_URL,
+
+  SUPABASE_KEY
+
+);
+
+async function guardarAlias() {
+
+  const mensaje = document.getElementById("mensaje");
+
+  const alias = document.getElementById("alias").value.trim();
+
+  if (alias.length < 3) {
+
+    mensaje.textContent = "El alias debe tener al menos 3 caracteres.";
+
+    return;
+
+  }
+
+  const { data: { user }, error: errorSesion } =
+
+    await supabaseClient.auth.getUser();
+
+  if (errorSesion || !user) {
+
+    mensaje.textContent = "Debes iniciar sesión primero.";
+
+    return;
+
+  }
+
+  mensaje.textContent = "Guardando...";
+
+  const { error } = await supabaseClient
+
+    .from("perfiles")
+
+    .upsert({
+
+      id: user.id,
+
+      alias: alias
+
+    }, {
+
+      onConflict: "id"
+
+    });
+
+  if (error) {
+
+    mensaje.textContent = "No se pudo guardar: " + error.message;
+
+    return;
+
+  }
+
+  mensaje.textContent = "¡Tu alias está guardado!";
+
+  setTimeout(() => {
+
+    window.location.href = "edad.html";
+
+  }, 1500);
+
+}
+
+</script>
+
+</body>
+
+</html>
