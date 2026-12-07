@@ -154,21 +154,24 @@ async function guardarAlias() {
 
   mensaje.textContent = "Guardando...";
 
-  const { error } = await supabaseClient
+  const fechaNacimiento = sessionStorage.getItem('fechaNacimiento');
+const franjaEdad = sessionStorage.getItem('franjaEdad');
 
-    .from("perfiles")
+if (!fechaNacimiento || !franjaEdad) {
+  mensaje.textContent = "Faltan los datos de edad. Vuelve al paso anterior.";
+  return;
+}
 
-    .upsert({
-
-      id: user.id,
-
-      alias: alias
-
-    }, {
-
-      onConflict: "id"
-
-    });
+const { error } = await supabaseClient
+  .from("perfiles")
+  .upsert({
+    id: user.id,
+    alias: alias,
+    "Fecha de nacimiento_at": fechaNacimiento,
+    "franja-edad": franjaEdad
+  }, {
+    onConflict: "id"
+  });
 
   if (error) {
 
