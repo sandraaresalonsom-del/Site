@@ -6,192 +6,137 @@
 
 <head>
 
-<meta charset="UTF-8">
+  <meta charset="UTF-8">
 
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Mi alias - SiTe</title>
+  <title>Mi alias - SiTe</title>
 
-<style>
+  <style>
 
-body {
+    body {
 
-  margin: 0;
+      margin: 0;
 
-  padding: 25px;
+      padding: 25px;
 
-  font-family: Arial, sans-serif;
+      font-family: Arial, sans-serif;
 
-  background: #f5f1eb;
+      background: #f5f1eb;
 
-  color: #35413d;
+      color: #35413d;
 
-}
+      text-align: center;
 
-main {
+    }
 
-  max-width: 430px;
+    .contenedor {
 
-  margin: 60px auto;
+      max-width: 420px;
 
-  padding: 28px;
+      margin: 50px auto;
 
-  background: white;
+      padding: 25px;
 
-  border-radius: 18px;
+      background: white;
 
-  text-align: center;
+      border-radius: 12px;
 
-}
+    }
 
-input, button {
+    input, button {
 
-  width: 100%;
+      box-sizing: border-box;
 
-  box-sizing: border-box;
+      width: 100%;
 
-  padding: 14px;
+      padding: 13px;
 
-  margin: 10px 0;
+      margin-top: 15px;
 
-  border-radius: 10px;
+      border-radius: 8px;
 
-  font-size: 16px;
+      font-size: 16px;
 
-}
+    }
 
-input { border: 1px solid #ccc; }
+    input {
 
-button {
+      border: 1px solid #ccc;
 
-  background: #78968a;
+    }
 
-  color: white;
+    button {
 
-  border: none;
+      border: none;
 
-  cursor: pointer;
+      background: #78968a;
 
-}
+      color: white;
 
-#mensaje { margin-top: 15px; }
+      cursor: pointer;
 
-</style>
+    }
+
+    #mensaje {
+
+      margin-top: 15px;
+
+    }
+
+  </style>
 
 </head>
 
 <body>
 
-<main>
+  <div class="contenedor">
 
-<h1>Elige tu alias</h1>
+    <h1>Elige tu alias</h1>
 
-<p>¿Cómo quieres que te conozcan en SiTe?</p>
+    <p>Este será el nombre que verán las demás personas.</p>
 
-<p>Tu nombre real y tu correo no serán tu nombre público.</p>
+    <input
 
-<input
+      type="text"
 
-  id="alias"
+      id="alias"
 
-  type="text"
+      placeholder="Escribe tu alias"
 
-  maxlength="25"
+      maxlength="30"
 
-  placeholder="Escribe tu alias"
+    >
 
-  autocomplete="off"
+    <button onclick="guardarAlias()">Continuar</button>
 
->
+    <p id="mensaje"></p>
 
-<button onclick="guardarAlias()">Guardar mi alias</button>
+  </div>
 
-<p id="mensaje"></p>
+  <script>
 
-</main>
+    function guardarAlias() {
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+      const alias = document.getElementById("alias").value.trim();
 
-<script>
+      const mensaje = document.getElementById("mensaje");
 
-const SUPABASE_URL ="https://yayccluspgbxltlpfmzn.supabase.co";
+      if (!alias) {
 
-const SUPABASE_KEY ="sb_publishable_XkVfHTjGqGwLXL_SQS-isQ_FX5jSP4R";
+        mensaje.textContent = "Escribe un alias para continuar.";
 
-const supabaseClient = supabase.createClient(
+        return;
 
-  SUPABASE_URL,
+      }
 
-  SUPABASE_KEY
+      sessionStorage.setItem("alias", alias);
 
-);
+      window.location.href = "edad.html";
 
-async function guardarAlias() {
+    }
 
-  const mensaje = document.getElementById("mensaje");
-
-  const alias = document.getElementById("alias").value.trim();
-
-  if (alias.length < 3) {
-
-    mensaje.textContent = "El alias debe tener al menos 3 caracteres.";
-
-    return;
-
-  }
-
-  const { data: { user }, error: errorSesion } =
-
-    await supabaseClient.auth.getUser();
-
-  if (errorSesion || !user) {
-
-    mensaje.textContent = "Debes iniciar sesión primero.";
-
-    return;
-
-  }
-
-  mensaje.textContent = "Guardando...";
-
-  const fechaNacimiento = sessionStorage.getItem('fechaNacimiento');
-const franjaEdad = sessionStorage.getItem('franjaEdad');
-
-if (!fechaNacimiento || !franjaEdad) {
-  mensaje.textContent = "Faltan los datos de edad. Vuelve al paso anterior.";
-  return;
-}
-
-const { error } = await supabaseClient
-  .from("perfiles")
-  .upsert({
-    id: user.id,
-    alias: alias,
-    "Fecha de nacimiento_at": fechaNacimiento,
-    "franja-edad": franjaEdad
-  }, {
-    onConflict: "id"
-  });
-
-  if (error) {
-
-    mensaje.textContent = "No se pudo guardar: " + error.message;
-
-    return;
-
-  }
-
-  mensaje.textContent = "¡Tu alias está guardado!";
-
-  setTimeout(() => {
-
-    window.location.href = "edad.html";
-
-  }, 1500);
-
-}
-
-</script>
+  </script>
 
 </body>
 
