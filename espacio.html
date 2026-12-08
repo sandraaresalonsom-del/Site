@@ -196,7 +196,12 @@ const supabaseClient = window.supabase.createClient(
   </div>
 
   <script>
+const alias = sessionStorage.getItem('alias');
 
+if (alias) {
+  document.getElementById('aliasUsuario').textContent =
+    'Te conocemos como: ' + alias;
+}
 async function guardarTexto() {
 
   const texto = document.getElementById('texto').value.trim();
