@@ -137,9 +137,11 @@
 
   const modos = Array.from(selecciones).map(opcion => opcion.value);
 
-  sessionStorage.setItem('modoParticipacion', JSON.stringify(añ
-  window.location.href = "temas.html";
+  sessionStorage.setItem('modoParticipacion', JSON.stringify(modos));
 
+window.location.href = "temas.html";
+
+}
 
   </script>
 
