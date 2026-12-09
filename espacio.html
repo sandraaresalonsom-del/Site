@@ -10,15 +10,15 @@
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>SiTe - Tu espacio</title>
+  <title>SiTe - Nuestra comunidad</title>
 
   <style>
 
     body {
 
-
-
       margin: 0;
+
+      padding: 20px;
 
       font-family: Arial, sans-serif;
 
@@ -26,15 +26,13 @@
 
       color: #35413d;
 
-      padding: 20px;
-
     }
 
     header {
 
       text-align: center;
 
-      padding: 15px;
+      padding: 20px;
 
     }
 
@@ -42,13 +40,13 @@
 
       color: #78968a;
 
-      font-size: 34px;
+      font-size: 38px;
 
     }
 
     .caja {
 
-      max-width: 550px;
+      max-width: 500px;
 
       margin: 20px auto;
 
@@ -58,51 +56,31 @@
 
       border-radius: 16px;
 
+      text-align: center;
+
     }
 
-    textarea {
+    .opcion {
 
-      width: 100%;
+      display: block;
 
-      box-sizing: border-box;
+      padding: 17px;
 
-      min-height: 180px;
-
-      padding: 15px;
-
-      border: 1px solid #78968a;
+      margin: 14px 0;
 
       border-radius: 10px;
-
-      font-family: Arial, sans-serif;
-
-      font-size: 16px;
-
-      resize: vertical;
-
-    }
-
-    button {
-
-      width: 100%;
-
-      padding: 15px;
-
-      margin-top: 15px;
-
-      border: none;
-
-      border-radius: 9px;
 
       background: #78968a;
 
       color: white;
 
-      font-size: 16px;
+      text-decoration: none;
+
+      font-size: 17px;
 
     }
 
-    .aviso {
+    .nota {
 
       font-size: 13px;
 
@@ -112,36 +90,9 @@
 
     }
 
-    #mensaje {
-
-      white-space: pre-wrap;
-
-      line-height: 1.6;
-
-    }
-
   </style>
 
 </head>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-
-<script>
-
-const SUPABASE_URL = 'https://yayccluspgbxltlpfmzn.supabase.co';
-
-const SUPABASE_KEY = 'sb_publishable_XkVfHTjGqGwLXL_SQS-isQ_FX5jSP4R';
-
-const supabaseClient = window.supabase.createClient(
-
-  SUPABASE_URL,
-
-  SUPABASE_KEY
-
-);
-
-</script>
-
 
 <body>
 
@@ -149,116 +100,73 @@ const supabaseClient = window.supabase.createClient(
 
     <h1>SiTe</h1>
 
-  <p>Un espacio para ti</p>
+    <p>Un espacio para ti</p>
 
-<p id="aliasUsuario"></p>
-
-</header>
+  </header>
 
   <div class="caja">
 
-    <h2>Te escuchamos</h2>
+    <h2>Bienvenido a nuestra comunidad</h2>
 
     <p>
 
-      ¿Hay algo que quieras compartir?
+      Aquí puedes compartir lo que sientes,
 
-      Puedes escribir libremente.
+      encontrar personas con inquietudes similares,
 
-    </p>
-
-    <textarea
-
-      id="texto"
-
-      placeholder="Este espacio es para expresarte..."
-
-    ></textarea>
-
-    <p class="aviso">
-
-      Recuerda que puedes expresarte sin miedo a ser juzgado.
-
-      Respeta también las experiencias de los demás.
-
-      Evita compartir datos personales.
+      escuchar y sentirte acompañado.
 
     </p>
 
-    <button onclick="guardarTexto()">
+    <a class="opcion" href="te-escuchamos.html">
 
-      Guardar mi escrito
+      Quiero desahogarme
 
-    </button>
+    </a>
 
-    <p id="mensaje"></p>
+    <a class="opcion" href="comunidad.html">
+
+      Compartir experiencias
+
+    </a>
+
+    <a class="opcion" href="comunidad.html">
+
+      Conocer a personas con inquietudes similares
+
+    </a>
+
+    <a class="opcion" href="comunidad.html">
+
+      Escuchar y acompañar
+
+    </a>
+
+    <a class="opcion" href="perfil.html">
+
+      Mi perfil
+
+    </a>
+
+    <a class="opcion" href="rincon.html">
+
+      Mi rincón personal
+
+    </a>
+
+    <p class="nota">
+
+      En SiTe nos tratamos con respeto.
+
+      Protegemos la privacidad y la seguridad de todas las personas.
+
+      SiTe no sustituye la ayuda profesional ni los servicios de emergencia.
+
+    </p>
 
   </div>
-
-  <script>
-const alias = sessionStorage.getItem('alias');
-
-if (alias) {
-  document.getElementById('aliasUsuario').textContent =
-    'Te conocemos como: ' + alias;
-}
-async function guardarTexto() {
-
-  const texto = document.getElementById('texto').value.trim();
-
-  const mensaje = document.getElementById('mensaje');
-
-  if (!texto) {
-
-    mensaje.textContent = 'Escribe algo antes de continuar.';
-
-    return;
-
-  }
-
-  mensaje.textContent = 'Guardando tu escrito...';
-
-  const { data: { user }, error: errorUsuario } =
-
-    await supabaseClient.auth.getUser();
-
-  if (errorUsuario || !user) {
-
-    mensaje.textContent = 'Necesitas iniciar sesión para guardar tu escrito.';
-
-    return;
-
-  }
-
-  const { error } = await supabaseClient
-
-    .from('escritos')
-
-    .insert({
-
-      user_id: user.id,
-
-      contenido: texto
-
-    });
-
-  if (error) {
-
-    mensaje.textContent = 'No se pudo guardar: ' + error.message;
-
-    return;
-
-  }
-
-  mensaje.textContent = 'Tu escrito se ha guardado de forma privada.';
-
-  document.getElementById('texto').value = '';
-
-}
-
-
-  </script>
 
 </body>
 
 </html>
+
