@@ -92,9 +92,13 @@
 
   <div class="contenedor">
 
-    <h1>Elige tu alias</h1>
+    <h1 id="titulo">Elige tu alias</h1>
 
-    <p>Este será el nombre que verán las demás personas.</p>
+    <p id="descripcion">
+
+      Este será el nombre que verán las demás personas.
+
+    </p>
 
     <input
 
@@ -108,37 +112,191 @@
 
     >
 
-    <button onclick="guardarAlias()">Continuar</button>
+    <button id="boton" onclick="guardarAlias()">
+
+      Continuar
+
+    </button>
 
     <p id="mensaje"></p>
 
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <script>
 
-    function guardarAlias() {
-    alert("El botón funciona");
-      const alias = document.getElementById("alias").value.trim();
+    const supabaseUrl = 'https://yayccluspgbxltlpfmzn.supabase.co';
 
-      const mensaje = document.getElementById("mensaje");
+    const supabaseKey = 'sb_publishable_XkVfHTjGqGwLXL_SQS-isQ_FX5jSP4R';
 
-      if (!alias) {
+    const supabaseClient = window.supabase.createClient(
 
-        mensaje.textContent = "Escribe un alias para continuar.";
+      supabaseUrl,
+
+      supabaseKey
+
+    );
+
+    const desdePerfil =
+
+      new URLSearchParams(window.location.search).get('origen') === 'perfil';
+
+    const campoAlias = document.getElementById('alias');
+
+    const mensaje = document.getElementById('mensaje');
+
+    async function prepararPagina() {
+
+      if (!desdePerfil) {
 
         return;
 
       }
 
-      sessionStorage.setItem("alias", alias);
+      document.getElementById('titulo').textContent = 'Mi alias';
 
-      
-      window.location.href = "participacion.html";
+      document.getElementById('descripcion').textContent =
+
+        'Aquí puedes consultar y cambiar tu alias.';
+
+      document.getElementById('boton').textContent =
+
+        'Guardar mi alias';
+
+      mensaje.textContent = 'Cargando tu alias...';
+
+      const { data: { user }, error } =
+
+        await supabaseClient.auth.getUser();
+
+      if (error || !user) {
+
+        mensaje.textContent =
+
+          'No encontramos tu sesión. Vuelve a iniciar sesión.';
+
+        return;
+
+      }
+
+      const { data, error: errorPerfil } =
+
+        await supabaseClient
+
+          .from('perfiles')
+
+          .select('alias')
+
+          .eq('id', user.id)
+
+          .maybeSingle();
+
+      if (errorPerfil || !data) {
+
+        mensaje.textContent =
+
+          'No pudimos recuperar tu alias. ' +
+
+          (errorPerfil ? errorPerfil.message : '');
+
+        return;
+
+      }
+
+      campoAlias.value = data.alias || '';
+
+      mensaje.textContent = '';
 
     }
+
+    async function guardarAlias() {
+
+      const alias = campoAlias.value.trim();
+
+      if (!alias) {
+
+        mensaje.textContent = 'Escribe un alias.';
+
+        return;
+
+      }
+
+      if (!desdePerfil) {
+
+        sessionStorage.setItem('alias', alias);
+
+        window.location.href = 'edad.html';
+
+        return;
+
+      }
+
+      mensaje.textContent = 'Guardando tu nuevo alias...';
+
+      const { data: { user }, error: errorUsuario } =
+
+        await supabaseClient.auth.getUser();
+
+      if (errorUsuario || !user) {
+
+        mensaje.textContent =
+
+          'No encontramos tu sesión. Vuelve a iniciar sesión.';
+
+        return;
+
+      }
+
+      const { data, error } = await supabaseClient
+
+        .from('perfiles')
+
+        .update({ alias: alias })
+
+        .eq('id', user.id)
+
+        .select('id')
+
+        .maybeSingle();
+
+      if (error) {
+
+        mensaje.textContent =
+
+          'No se pudo actualizar el alias: ' + error.message;
+
+        return;
+
+      }
+
+      if (!data) {
+
+        mensaje.textContent =
+
+          'No se encontró tu perfil o no tienes permiso para modificarlo.';
+
+        return;
+
+      }
+
+      sessionStorage.setItem('alias', alias);
+
+      mensaje.textContent = 'Tu alias se ha actualizado correctamente.';
+
+      setTimeout(() => {
+
+        window.location.href = 'perfil.html';
+
+      }, 1200);
+
+    }
+
+    prepararPagina();
 
   </script>
 
 </body>
 
 </html>
+
