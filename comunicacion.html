@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+
+<html lang="es">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>SiTe - Nuestra comunidad</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+
+    body {
+
+      margin: 0;
+
+      padding: 20px;
+
+      font-family: Arial, sans-serif;
+
+      background: #f5f1eb;
+
+      color: #35413d;
+
+    }
+
+    header {
+
+      text-align: center;
+
+      padding: 22px;
+
+      background: #78968a;
+
+      color: white;
+
+      border-radius: 15px;
+
+    }
+
+    .caja {
+
+      max-width: 550px;
+
+      margin: 22px auto;
+
+      padding: 23px;
+
+      background: white;
+
+      border-radius: 16px;
+
+    }
+
+    textarea, select {
+
+      width: 100%;
+
+      box-sizing: border-box;
+
+      padding: 12px;
+
+      margin: 10px 0;
+
+      border: 1px solid #cbd5ce;
+
+      border-radius: 9px;
+
+      font: inherit;
+
+    }
+
+    textarea {
+
+      min-height: 120px;
+
+    }
+
+    button, .opcion {
+
+      display: block;
+
+      width: 100%;
+
+      box-sizing: border-box;
+
+      padding: 14px;
+
+      margin: 12px 0;
+
+      border: none;
+
+      border-radius: 9px;
+
+      background: #78968a;
+
+      color: white;
+
+      text-align: center;
+
+      text-decoration: none;
+
+      font-size: 16px;
+
+      cursor: pointer;
+
+    }
+
+    .tema {
+
+      display: block;
+
+      padding: 8px 0;
+
+    }
+
+    .nota {
+
+      font-size: 13px;
+
+      line-height: 1.6;
+
+      color: #65736d;
+
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+<header>
+
+  <h1>SiTe</h1>
+
+  <p>Un espacio para encontrarnos</p>
+
+</header>
+
+<div class="caja">
+
+  <h2>Bienvenido a nuestra comunidad</h2>
+
+  <p>
+
+    Aquí puedes compartir experiencias,
+
+    encontrar personas con inquietudes similares
+
+    y sentirte acompañado.
+
+  </p>
+
+  <h3>¿Qué te gustaría hacer?</h3>
+
+  <label class="tema">
+
+    <input type="radio" name="modo" value="hablar" checked>
+
+    Quiero hablar
+
+  </label>
+
+  <label class="tema">
+
+    <input type="radio" name="modo" value="escuchar">
+
+    Quiero escuchar
+
+  </label>
+
+  <label class="tema">
+
+    <input type="radio" name="modo" value="ambas">
+
+    Ambas cosas
+
+  </label>
+
+  <h3>¿Con cuántas personas te gustaría compartir?</h3>
+
+  <select id="grupo">
+
+    <option value="1">Con una persona</option>
+
+    <option value="2-3">Con dos o tres personas</option>
+
+    <option value="4-6">En un grupo de cuatro a seis</option>
+
+    <option value="7+">En un grupo más amplio</option>
+
+  </select>
+
+</div>
+
+
+<div class="caja">
+
+  <h3>¿Qué temas te interesan?</h3>
+
+  <label class="tema"><input type="checkbox" value="Amor y sentimientos"> Amor y sentimientos</label>
+
+  <label class="tema"><input type="checkbox" value="Amistad"> Amistad</label>
+
+  <label class="tema"><input type="checkbox" value="Familia"> Familia</label>
+
+  <label class="tema"><input type="checkbox" value="Desahogo"> Desahogo</label>
+
+  <label class="tema"><input type="checkbox" value="Vida y experiencias"> Vida y experiencias</label>
+
+  <label class="tema"><input type="checkbox" value="Diversión y ocio"> Diversión y ocio</label>
+
+  <label class="tema"><input type="checkbox" value="Aficiones"> Aficiones</label>
+
+  <label class="tema"><input type="checkbox" value="Trabajo y estudios"> Trabajo y estudios</label>
+
+  <label class="tema"><input type="checkbox" value="Otros temas"> Otros temas</label>
+
+  <button type="button" onclick="guardarPreferencias()">
+
+    Guardar mis preferencias
+
+  </button>
+
+</div>
+
+<div class="caja">
+
+  <h2>¿Quieres compartir algo?</h2>
+
+  <p>
+
+    Tú decides qué quieres compartir
+
+    y qué prefieres mantener privado.
+
+  </p>
+
+  <textarea id="publicacion"
+
+    placeholder="Escribe aquí lo que deseas compartir..."></textarea>
+
+  <label class="tema">
+
+    <input type="checkbox" id="compartir">
+
+    Quiero compartir esta publicación con la comunidad.
+
+  </label>
+
+  <button type="button" onclick="publicar()">
+
+    Compartir publicación
+
+  </button>
+
+  <p id="mensaje" role="status">
+
+    Comprueba tus preferencias antes de publicar.
+
+  </p>
+
+</div>
+
+<div class="caja">
+
+  <h2>Conversaciones de la comunidad</h2>
+
+  <p>
+
+    Aquí aparecerán las publicaciones de personas
+
+    compatibles por edad y temas.
+
+  </p>
+
+  <p id="estadoComunidad" class="nota">
+
+    Estamos preparando el espacio de encuentro.
+
+  </p>
+
+</div>
+
+<div class="caja">
+
+  <a class="opcion" href="espacio.html">Volver a SiTe</a>
+
+  <a class="opcion" href="perfil.html">Mi perfil</a>
+
+</div>
+
+<script>
+
+const SUPABASE_URL = 'https://yayccluspgbxltlpfmzn.supabase.co';
+
+const SUPABASE_KEY = 'sb_publishable_XkVfHTjGqGwLXL_SQS-isQ_FX5jSP4R';
+
+const supabaseClient = window.supabase.createClient(
+
+  SUPABASE_URL,
+
+  SUPABASE_KEY
+
+);
+
+let usuarioActual = null;
+
+async function iniciar() {
+
+  const { data, error } = await supabaseClient.auth.getUser();
+
+  if (error || !data.user) {
+
+    document.getElementById('mensaje').textContent =
+
+      'Necesitas iniciar sesión para participar en SiTe.';
+
+    return;
+
+  }
+
+  usuarioActual = data.user;
+
+}
+
+function guardarPreferencias() {
+
+  const modo = document.querySelector(
+
+    'input[name="modo"]:checked'
+
+  ).value;
+
+  const grupo = document.getElementById('grupo').value;
+
+  const temas = Array.from(
+
+    document.querySelectorAll('input[type="checkbox"][value]:checked')
+
+  ).map(c => c.value);
+
+  if (temas.length === 0) {
+
+    document.getElementById('mensaje').textContent =
+
+      'Selecciona al menos un tema.';
+
+    return;
+
+  }
+
+  sessionStorage.setItem('modoParticipacion', modo);
+
+  sessionStorage.setItem('numeroPersonas', grupo);
+
+  sessionStorage.setItem('temasSeleccionados', JSON.stringify(temas));
+
+  document.getElementById('mensaje').textContent =
+
+    'Tus preferencias se han guardado en esta sesión.';
+
+}
+
+async function publicar() {
+
+  const mensaje = document.getElementById('mensaje');
+
+  const contenido = document.getElementById('publicacion').value.trim();
+
+  const compartir = document.getElementById('compartir').checked;
+
+  if (!usuarioActual) {
+
+    mensaje.textContent = 'Necesitas iniciar sesión.';
+
+    return;
+
+  }
+
+  if (!contenido) {
+
+    mensaje.textContent = 'Escribe algo antes de continuar.';
+
+    return;
+
+  }
+
+  if (!compartir) {
+
+    mensaje.textContent =
+
+      'Debes marcar la casilla para autorizar que se comparta.';
+
+    return;
+
+  }
+
+  const temas = JSON.parse(
+
+    sessionStorage.getItem('temasSeleccionados') || '[]'
+
+  );
+
+  if (temas.length === 0) {
+
+    mensaje.textContent =
+
+      'Primero guarda tus preferencias y selecciona tus temas.';
+
+    return;
+
+  }
+
+  mensaje.textContent =
+
+    'Todavía debemos configurar las publicaciones en Supabase. Tu texto no se ha enviado.';
+
+}
+
+iniciar();
+
+</script>
+
+</body>
+
+</html>
