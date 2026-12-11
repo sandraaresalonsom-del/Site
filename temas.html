@@ -102,77 +102,23 @@
 
     <p>Puedes elegir tantos como quieras.</p>
 
-    <label class="opcion">
+    <label class="opcion"><input type="checkbox" value="Amor y sentimientos">Amor y sentimientos</label>
 
-      <input type="checkbox" value="Amor y sentimientos">
+    <label class="opcion"><input type="checkbox" value="Amistad">Amistad</label>
 
-      Amor y sentimientos
+    <label class="opcion"><input type="checkbox" value="Familia">Familia</label>
 
-    </label>
+    <label class="opcion"><input type="checkbox" value="Desahogo">Desahogo</label>
 
-    <label class="opcion">
+    <label class="opcion"><input type="checkbox" value="Vida y experiencias">Vida y experiencias</label>
 
-      <input type="checkbox" value="Amistad">
+    <label class="opcion"><input type="checkbox" value="Diversión y ocio">Diversión y ocio</label>
 
-      Amistad
+    <label class="opcion"><input type="checkbox" value="Aficiones">Aficiones</label>
 
-    </label>
+    <label class="opcion"><input type="checkbox" value="Trabajo y estudios">Trabajo y estudios</label>
 
-    <label class="opcion">
-
-      <input type="checkbox" value="Familia">
-
-      Familia
-
-    </label>
-
-    <label class="opcion">
-
-      <input type="checkbox" value="Desahogo">
-
-      Desahogo
-
-    </label>
-
-    <label class="opcion">
-
-      <input type="checkbox" value="Vida y experiencias">
-
-      Vida y experiencias
-
-    </label>
-
-    <label class="opcion">
-
-      <input type="checkbox" value="Diversión y ocio">
-
-      Diversión y ocio
-
-    </label>
-
-    <label class="opcion">
-
-      <input type="checkbox" value="Aficiones">
-
-      Aficiones
-
-    </label>
-
-    <label class="opcion">
-
-      <input type="checkbox" value="Trabajo y estudios">
-
-      Trabajo y estudios
-
-    </label>
-
-    <label class="opcion">
-
-      <input type="checkbox" value="Otros temas">
-
-      Otros temas
-
-    </label>
+    <label class="opcion"><input type="checkbox" value="Otros temas">Otros temas</label>
 
     <button onclick="continuar()">Continuar</button>
 
@@ -180,25 +126,95 @@
 
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <script>
 
-    function continuar() {
+    const SUPABASE_URL = 'https://yayccluspgbxltlpfmzn.supabase.co';
+
+    const SUPABASE_KEY = 'sb_publishable_XkVfHTjGqGwLXL_SQS-isQ_F5jSP4R';
+
+    const supabaseClient = window.supabase.createClient(
+
+      SUPABASE_URL,
+
+      SUPABASE_KEY
+
+    );
+
+    let usuarioActual = null;
+
+    async function iniciar() {
+
+      const { data, error } = await supabaseClient.auth.getUser();
+
+      if (error || !data.user) {
+
+        document.getElementById('mensaje').textContent =
+
+          'Necesitas iniciar sesión para guardar tus temas.';
+
+        return;
+
+      }
+
+      usuarioActual = data.user;
+
+    }
+
+    async function continuar() {
+
+      const mensaje = document.getElementById('mensaje');
+
+      if (!usuarioActual) {
+
+        mensaje.textContent = 'Necesitas iniciar sesión.';
+
+        return;
+
+      }
 
       const seleccionados = Array.from(
 
-        document.querySelectorAll(
-
-          'input[type="checkbox"]:checked'
-
-        )
+        document.querySelectorAll('input[type="checkbox"]:checked')
 
       ).map(c => c.value);
 
       if (seleccionados.length === 0) {
 
-        document.getElementById('mensaje').textContent =
+        mensaje.textContent = 'Elige al menos un tema para continuar.';
 
-          'Elige al menos un tema para continuar.';
+        return;
+
+      }
+
+      mensaje.textContent = 'Guardando tus temas...';
+
+      const { data, error } = await supabaseClient
+
+        .from('participaciones')
+
+        .update({ temas: seleccionados })
+
+        .eq('user_id', usuarioActual.id)
+
+        .select('id');
+
+      if (error) {
+
+        mensaje.textContent =
+
+          'No se pudieron guardar tus temas: ' + error.message;
+
+        return;
+
+      }
+
+      if (!data || data.length === 0) {
+
+        mensaje.textContent =
+
+          'No encontramos tus preferencias de participación. Vuelve al paso anterior.';
 
         return;
 
@@ -216,8 +232,11 @@
 
     }
 
+    iniciar();
+
   </script>
 
 </body>
 
 </html>
+
