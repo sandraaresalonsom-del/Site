@@ -60,7 +60,7 @@
 
     }
 
-    button {
+    select, button {
 
       width: 100%;
 
@@ -68,15 +68,31 @@
 
       margin-top: 20px;
 
-      border: none;
-
       border-radius: 8px;
+
+      font-size: 16px;
+
+    }
+
+    select {
+
+      border: 1px solid #78968a;
+
+      background: white;
+
+      color: #35413d;
+
+    }
+
+    button {
+
+      border: none;
 
       background: #78968a;
 
       color: white;
 
-      font-size: 16px;
+      cursor: pointer;
 
     }
 
@@ -92,59 +108,178 @@
 
     <h2>¿Cómo te gustaría participar?</h2>
 
-   <p>No tienes que contar nada si todavía no te apetece.</p>
+    <p>No tienes que contar nada si todavía no te apetece.</p>
 
-<label class="opcion">
+    <label class="opcion">
 
-  <input type="checkbox" name="modo" value="hablar">
+      <input type="checkbox" name="modo" value="hablar">
 
-  Quiero hablar y compartir lo que siento.
+      Quiero hablar y compartir lo que siento.
 
-</label>
+    </label>
 
-<label class="opcion">
+    <label class="opcion">
 
-  <input type="checkbox" name="modo" value="escuchar">
+      <input type="checkbox" name="modo" value="escuchar">
 
-  Prefiero escuchar y acompañar.
+      Prefiero escuchar y acompañar.
 
-</label>
+    </label>
+
+    <h3>¿Con cuántas personas te gustaría compartir?</h3>
+
+    <select id="numeroPersonas">
+
+      <option value="">Elige una opción</option>
+
+      <option value="1">1 persona</option>
+
+      <option value="2">2 personas</option>
+
+      <option value="3">3 personas</option>
+
+      <option value="4">4 personas</option>
+
+      <option value="5">5 personas</option>
+
+      <option value="indiferente">Me da igual el número</option>
+
+    </select>
+
     <button onclick="continuar()">Continuar</button>
 
     <p id="mensaje"></p>
 
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <script>
 
-  function continuar() {
+    const SUPABASE_URL = 'https://yayccluspgbxltlpfmzn.supabase.co';
 
-  const selecciones = document.querySelectorAll(
+    const SUPABASE_KEY = 'sb_publishable_XkVfHTjGqGwLXL_SQS-isQ_FX5jSP4R';
 
-    'input[name="modo"]:checked'
+    const supabaseClient = window.supabase.createClient(
 
-  );
+      SUPABASE_URL,
 
-  if (selecciones.length === 0) {
+      SUPABASE_KEY
 
-    document.getElementById('mensaje').textContent =
+    );
 
-      'Elige cómo te gustaría participar.';
+    let usuarioActual = null;
 
-    return;
+    async function iniciar() {
 
-  }
+      const { data, error } = await supabaseClient.auth.getUser();
 
-  const modos = Array.from(selecciones).map(opcion => opcion.value);
+      if (error || !data.user) {
 
-  sessionStorage.setItem('modoParticipacion', JSON.stringify(modos));
+        document.getElementById('mensaje').textContent =
 
-window.location.href = "temas.html";
+          'Necesitas iniciar sesión para guardar tus preferencias.';
 
-}
+        return;
+
+      }
+
+      usuarioActual = data.user;
+
+    }
+
+    async function continuar() {
+
+      const mensaje = document.getElementById('mensaje');
+
+      if (!usuarioActual) {
+
+        mensaje.textContent = 'Necesitas iniciar sesión.';
+
+        return;
+
+      }
+
+      const selecciones = document.querySelectorAll(
+
+        'input[name="modo"]:checked'
+
+      );
+
+      if (selecciones.length === 0) {
+
+        mensaje.textContent = 'Elige cómo te gustaría participar.';
+
+        return;
+
+      }
+
+      const numero = document.getElementById('numeroPersonas').value;
+
+      if (!numero) {
+
+        mensaje.textContent = 'Elige cuántas personas prefieres.';
+
+        return;
+
+      }
+
+      const modos = Array.from(selecciones).map(
+
+        opcion => opcion.value
+
+      );
+
+      const franjaEdad = sessionStorage.getItem('franjaEdad');
+
+      const { error } = await supabaseClient
+
+        .from('participaciones')
+
+        .upsert({
+
+          user_id: usuarioActual.id,
+
+          modo: modos.join(','),
+
+          numero_personas: numero,
+
+          franja_edad: franjaEdad
+
+        }, {
+
+          onConflict: 'user_id'
+
+        });
+
+      if (error) {
+
+        mensaje.textContent = 'No se pudieron guardar tus preferencias: ' + error.message;
+
+        return;
+
+      }
+
+      sessionStorage.setItem(
+
+        'modoParticipacion',
+
+        JSON.stringify(modos)
+
+      );
+
+      sessionStorage.setItem('numeroPersonas', numero);
+
+      window.location.href = 'temas.html';
+
+    }
+
+    iniciar();
 
   </script>
 
 </body>
 
 </html>
+
+
