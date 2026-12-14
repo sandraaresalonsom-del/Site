@@ -1,0 +1,227 @@
+
+
+<!DOCTYPE html>
+
+<html lang="es">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Te escuchamos - SiTe</title>
+
+  <style>
+
+    body {
+
+      margin: 0;
+
+      padding: 25px 20px;
+
+      font-family: Arial, sans-serif;
+
+      background: #f5f1eb;
+
+      color: #35413d;
+
+      text-align: center;
+
+    }
+
+    .caja {
+
+      max-width: 500px;
+
+      margin: 30px auto;
+
+      padding: 25px;
+
+      background: white;
+
+      border-radius: 18px;
+
+    }
+
+    h1 {
+
+      color: #78968a;
+
+    }
+
+    p {
+
+      line-height: 1.7;
+
+    }
+
+    textarea {
+
+      width: 100%;
+
+      box-sizing: border-box;
+
+      min-height: 220px;
+
+      padding: 15px;
+
+      border: 1px solid #cbd5ce;
+
+      border-radius: 10px;
+
+      font-size: 16px;
+
+      font-family: Arial, sans-serif;
+
+      resize: vertical;
+
+    }
+
+    button {
+
+      width: 100%;
+
+      padding: 15px;
+
+      margin-top: 15px;
+
+      border: none;
+
+      border-radius: 9px;
+
+      background: #78968a;
+
+      color: white;
+
+      font-size: 17px;
+
+    }
+
+    .volver {
+
+      display: block;
+
+      margin-top: 20px;
+
+      color: #35413d;
+
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <div class="caja">
+
+    <h1>Te escuchamos</h1>
+
+    <h2>Este espacio es para ti.</h2>
+
+    <p>
+
+      Puedes escribir lo que quieras compartir.
+
+      No tienes que encontrar las palabras perfectas.
+
+      Tómate tu tiempo.
+
+    </p>
+
+    <textarea id="escrito"
+
+      placeholder="¿Qué te gustaría contarnos?"></textarea>
+
+    <button type="button" onclick="guardar()">
+
+      Guardar mi escrito
+
+    </button>
+
+    <p id="mensaje"></p>
+
+    <a class="volver" href="espacio.html">
+
+      Volver a mi comunidad
+
+    </a>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+
+    const SUPABASE_URL = 'https://yayccluspgbxltlpfmzn.supabase.co';
+
+    const SUPABASE_KEY = 'TU_CLAVE_PUBLICABLE';
+
+    const supabaseClient = window.supabase.createClient(
+
+      SUPABASE_URL,
+
+      SUPABASE_KEY
+
+    );
+
+    async function guardar() {
+
+      const contenido = document.getElementById('escrito').value.trim();
+
+      const mensaje = document.getElementById('mensaje');
+
+      if (!contenido) {
+
+        mensaje.textContent = 'Escribe algo antes de guardar.';
+
+        return;
+
+      }
+
+      mensaje.textContent = 'Comprobando tu sesión...';
+
+      const { data: { user }, error: errorSesion } =
+
+        await supabaseClient.auth.getUser();
+
+      if (errorSesion || !user) {
+
+        mensaje.textContent = 'No encontramos tu sesión. Inicia sesión de nuevo.';
+
+        return;
+
+      }
+
+      const { error } = await supabaseClient
+
+        .from('escritos')
+
+        .insert({
+
+          contenido: contenido,
+
+          user_id: user.id
+
+        });
+
+      if (error) {
+
+        mensaje.textContent = 'No se pudo guardar: ' + error.message;
+
+        return;
+
+      }
+
+      document.getElementById('escrito').value = '';
+
+      mensaje.textContent = 'Tu escrito se ha guardado correctamente.';
+
+    }
+
+  </script>
+
+</body>
+
+</html>
