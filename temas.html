@@ -166,13 +166,15 @@
 
       const mensaje = document.getElementById('mensaje');
 
-      if (!usuarioActual) {
+            const { data: sesion, error: errorSesion } =
+        await supabaseClient.auth.getUser();
 
-        mensaje.textContent = 'Necesitas iniciar sesión.';
-
+      if (errorSesion || !sesion.user) {
+        mensaje.textContent = 'No encontramos tu sesión. Vuelve a iniciar sesión.';
         return;
-
       }
+
+      usuarioActual = sesion.user;
 
       const seleccionados = Array.from(
 
