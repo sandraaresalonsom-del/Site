@@ -1,0 +1,317 @@
+
+
+<!DOCTYPE html>
+
+<html lang="es">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Conocer personas - SiTe</title>
+
+  <style>
+
+    body {
+
+      margin: 0;
+
+      padding: 20px;
+
+      font-family: Arial, sans-serif;
+
+      background: #f5f1eb;
+
+      color: #35413d;
+
+    }
+
+    header {
+
+      text-align: center;
+
+      padding: 22px;
+
+      background: #78968a;
+
+      color: white;
+
+      border-radius: 15px;
+
+    }
+
+    .caja {
+
+      max-width: 550px;
+
+      margin: 22px auto;
+
+      padding: 23px;
+
+      background: white;
+
+      border-radius: 16px;
+
+    }
+
+    button, .opcion {
+
+      display: block;
+
+      width: 100%;
+
+      box-sizing: border-box;
+
+      padding: 14px;
+
+      margin: 12px 0;
+
+      border: none;
+
+      border-radius: 9px;
+
+      background: #78968a;
+
+      color: white;
+
+      text-align: center;
+
+      text-decoration: none;
+
+      font-size: 16px;
+
+      cursor: pointer;
+
+    }
+
+    select {
+
+      width: 100%;
+
+      padding: 12px;
+
+      margin: 10px 0;
+
+      border: 1px solid #cbd5ce;
+
+      border-radius: 9px;
+
+      font: inherit;
+
+    }
+
+    .tema {
+
+      display: block;
+
+      padding: 9px 0;
+
+    }
+
+    .nota {
+
+      font-size: 13px;
+
+      line-height: 1.6;
+
+      color: #65736d;
+
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+<header>
+
+  <h1>SiTe</h1>
+
+  <p>Un espacio para encontrarnos</p>
+
+</header>
+
+<div class="caja">
+
+  <h2>Conocer personas</h2>
+
+  <p>
+
+    Aquí puedes encontrar personas con inquietudes
+
+    similares a las tuyas y compartir conversaciones
+
+    desde el respeto y la confianza.
+
+  </p>
+
+  <h3>¿Cómo te gustaría participar?</h3>
+
+  <label class="tema">
+
+    <input type="radio" name="modo" value="hablar" checked>
+
+    Quiero hablar
+
+  </label>
+
+  <label class="tema">
+
+    <input type="radio" name="modo" value="escuchar">
+
+    Quiero escuchar
+
+  </label>
+
+  <label class="tema">
+
+    <input type="radio" name="modo" value="ambas">
+
+    Ambas cosas
+
+  </label>
+
+  <h3>¿Con cuántas personas?</h3>
+
+  <select id="grupo">
+
+    <option value="1">Con una persona</option>
+
+    <option value="2-3">Con dos o tres personas</option>
+
+    <option value="4-6">En un grupo de cuatro a seis</option>
+
+    <option value="7+">En un grupo más amplio</option>
+
+    <option value="indiferente">Me da igual el número</option>
+
+  </select>
+
+</div>
+
+<div class="caja">
+
+  <h3>¿Qué temas te interesan?</h3>
+
+  <label class="tema"><input type="checkbox" value="Amor y sentimientos"> Amor y sentimientos</label>
+
+  <label class="tema"><input type="checkbox" value="Amistad"> Amistad</label>
+
+  <label class="tema"><input type="checkbox" value="Familia"> Familia</label>
+
+  <label class="tema"><input type="checkbox" value="Desahogo"> Desahogo</label>
+
+  <label class="tema"><input type="checkbox" value="Vida y experiencias"> Vida y experiencias</label>
+
+  <label class="tema"><input type="checkbox" value="Diversión y ocio"> Diversión y ocio</label>
+
+  <label class="tema"><input type="checkbox" value="Aficiones"> Aficiones</label>
+
+  <label class="tema"><input type="checkbox" value="Trabajo y estudios"> Trabajo y estudios</label>
+
+  <label class="tema"><input type="checkbox" value="Otros temas"> Otros temas</label>
+
+  <button type="button" onclick="guardarPreferencias()">
+
+    Guardar mis preferencias
+
+  </button>
+
+  <p id="mensaje" role="status"></p>
+
+</div>
+
+<div class="caja">
+
+  <h3>Un encuentro con respeto</h3>
+
+  <p>
+
+    Queremos que puedas conocer personas,
+
+    conversar tranquilamente y sentirte acompañado.
+
+  </p>
+
+  <p class="nota">
+
+    Los encuentros deberán respetar la franja de edad.
+
+    No se permitirán contactos entre adultos y menores.
+
+    La privacidad y la seguridad son fundamentales.
+
+  </p>
+
+  <a class="opcion" href="comunidad.html">
+
+    Compartir experiencias
+
+  </a>
+
+  <a class="opcion" href="espacio.html">
+
+    Volver a mi comunidad
+
+  </a>
+
+</div>
+
+<script>
+
+function guardarPreferencias() {
+
+  const modo = document.querySelector(
+
+    'input[name="modo"]:checked'
+
+  ).value;
+
+  const grupo = document.getElementById("grupo").value;
+
+  const temas = Array.from(
+
+    document.querySelectorAll(
+
+      'input[type="checkbox"]:checked'
+
+    )
+
+  ).map(c => c.value);
+
+  if (temas.length === 0) {
+
+    document.getElementById("mensaje").textContent =
+
+      "Selecciona al menos un tema.";
+
+    return;
+
+  }
+
+  sessionStorage.setItem("modoParticipacion", modo);
+
+  sessionStorage.setItem("numeroPersonas", grupo);
+
+  sessionStorage.setItem(
+
+    "temasSeleccionados",
+
+    JSON.stringify(temas)
+
+  );
+
+  document.getElementById("mensaje").textContent =
+
+    "Tus preferencias se han guardado en esta sesión.";
+
+}
+
+</script>
+
+</body>
+
+</html>
