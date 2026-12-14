@@ -126,117 +126,77 @@
 
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script type="module">
 
-  <script>
+import { supabaseClient } from './supabase.js';
 
-    const SUPABASE_URL = 'https://yayccluspgbxltlpfmzn.supabase.co';
+async function continuar() {
 
-    const SUPABASE_KEY = 'sb_publishable_XkVfHTjGqGwLXL_SQS-isQ_F5jSP4R';
+  const mensaje = document.getElementById('mensaje');
 
-    const supabaseClient = window.supabase.createClient(
+  const { data, error: errorSesion } =
 
-      SUPABASE_URL,
+    await supabaseClient.auth.getUser();
 
-      SUPABASE_KEY
+  if (errorSesion || !data.user) {
 
-    );
+    mensaje.textContent = 'No encontramos tu sesión. Vuelve a iniciar sesión.';
 
-    let usuarioActual = null;
+    return;
 
-    async function iniciar() {
+  }
 
-      const { data, error } = await supabaseClient.auth.getUser();
+  const seleccionados = Array.from(
 
-      if (error || !data.user) {
+    document.querySelectorAll('input[type="checkbox"]:checked')
 
-        document.getElementById('mensaje').textContent =
+  ).map(c => c.value);
 
-          'Necesitas iniciar sesión para guardar tus temas.';
+  if (seleccionados.length === 0) {
 
-        return;
+    mensaje.textContent = 'Elige al menos un tema para continuar.';
 
-      }
+    return;
 
-      usuarioActual = data.user;
+  }
 
-    }
+  mensaje.textContent = 'Guardando tus temas...';
 
-    async function continuar() {
+  const { data: guardados, error } = await supabaseClient
 
-      const mensaje = document.getElementById('mensaje');
+    .from('participaciones')
 
-            const { data: sesion, error: errorSesion } =
-        await supabaseClient.auth.getUser();
+    .update({ temas: seleccionados })
 
-      if (errorSesion || !sesion.user) {
-        mensaje.textContent = 'No encontramos tu sesión. Vuelve a iniciar sesión.';
-        return;
-      }
+    .eq('user_id', data.user.id)
 
-      usuarioActual = sesion.user;
+    .select('id');
 
-      const seleccionados = Array.from(
+  if (error) {
 
-        document.querySelectorAll('input[type="checkbox"]:checked')
+    mensaje.textContent = 'No se pudieron guardar tus temas: ' + error.message;
 
-      ).map(c => c.value);
+    return;
 
-      if (seleccionados.length === 0) {
+  }
 
-        mensaje.textContent = 'Elige al menos un tema para continuar.';
+  if (!guardados || guardados.length === 0) {
 
-        return;
+    mensaje.textContent = 'No encontramos tus preferencias de participación.';
 
-      }
+    return;
 
-      mensaje.textContent = 'Guardando tus temas...';
+  }
 
-      const { data, error } = await supabaseClient
+  sessionStorage.setItem('temasSeleccionados', JSON.stringify(seleccionados));
 
-        .from('participaciones')
+  window.location.href = 'bienvenida.html';
 
-        .update({ temas: seleccionados })
+}
 
-        .eq('user_id', usuarioActual.id)
+window.continuar = continuar;
 
-        .select('id');
-
-      if (error) {
-
-        mensaje.textContent =
-
-          'No se pudieron guardar tus temas: ' + error.message;
-
-        return;
-
-      }
-
-      if (!data || data.length === 0) {
-
-        mensaje.textContent =
-
-          'No encontramos tus preferencias de participación. Vuelve al paso anterior.';
-
-        return;
-
-      }
-
-      sessionStorage.setItem(
-
-        'temasSeleccionados',
-
-        JSON.stringify(seleccionados)
-
-      );
-
-      window.location.href = 'bienvenida.html';
-
-    }
-
-    iniciar();
-
-  </script>
+</script>
 
 </body>
 
