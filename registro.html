@@ -137,18 +137,11 @@ import { createClient } from
 const url = 'https://yayccluspgbxltlpfmzn.supabase.co';
 
 function conectar() {
-
-  const clave = document.getElementById('clave').value.trim();
-
-  if (!clave) {
-
-    document.getElementById('mensaje').textContent =
-
-      'Introduce la clave Publishable en Configuración.';
-
-    return null;
-
-  }
+  return createClient(
+    url,
+    'sb_publishable_XkVfHTjGqGwLXL_SQS-isQ_FX5jSP4R'
+  );
+}
 
   return createClient(url, clave);
 
