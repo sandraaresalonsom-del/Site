@@ -80,34 +80,16 @@
     <p id="mensaje"></p>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script>
-    const SUPABASE_URL = 'https://yayccluspgbxltlpfmzn.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_XkVfHTjGqGwLXL_SQS-isQ_FX5jSP4R';
-
-    const supabaseClient = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
-
-    let usuarioActual = null;
-
-    async function iniciar() {
-      const { data, error } = await supabaseClient.auth.getUser();
-
-      if (error || !data.user) {
-        document.getElementById('mensaje').textContent =
-          'Necesitas iniciar sesión.';
-        return;
-      }
-
-      usuarioActual = data.user;
-    }
+  <script type="module">
+    import { supabaseClient } from './supabase.js';
 
     async function continuar() {
       const mensaje = document.getElementById('mensaje');
 
-      if (!usuarioActual) {
+      const { data, error: errorSesion } =
+        await supabaseClient.auth.getUser();
+
+      if (errorSesion || !data.user) {
         mensaje.textContent = 'Necesitas iniciar sesión.';
         return;
       }
@@ -139,9 +121,9 @@
       mensaje.textContent = 'Guardando tus preferencias...';
 
       const { error } = await supabaseClient
-        .from('preferencias')
+        .from('participaciones')
         .upsert({
-          user_id: usuarioActual.id,
+          user_id: data.user.id,
           modo: modos.join(','),
           numero_personas: numero,
           franja_edad: franjaEdad,
@@ -161,7 +143,7 @@
       window.location.href = 'temas.html';
     }
 
-    iniciar();
+    window.continuar = continuar;
   </script>
 </body>
 </html>
