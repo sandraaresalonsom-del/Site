@@ -1,0 +1,263 @@
+
+
+<!DOCTYPE html>
+
+<html lang="es">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>SiTe - Compartir experiencias</title>
+
+  <style>
+
+    body {
+
+      font-family: Arial, sans-serif;
+
+      background: #f5f1eb;
+
+      color: #35413d;
+
+      margin: 0;
+
+      padding: 25px 18px;
+
+      text-align: center;
+
+    }
+
+    .caja {
+
+      max-width: 500px;
+
+      margin: 25px auto;
+
+      padding: 25px;
+
+      background: white;
+
+      border-radius: 16px;
+
+    }
+
+    textarea {
+
+      width: 100%;
+
+      box-sizing: border-box;
+
+      min-height: 150px;
+
+      padding: 14px;
+
+      border: 1px solid #78968a;
+
+      border-radius: 10px;
+
+      font: inherit;
+
+      resize: vertical;
+
+    }
+
+    button {
+
+      width: 100%;
+
+      padding: 14px;
+
+      margin-top: 16px;
+
+      border: 0;
+
+      border-radius: 9px;
+
+      background: #78968a;
+
+      color: white;
+
+      font-size: 16px;
+
+      cursor: pointer;
+
+    }
+
+    .experiencia {
+
+      background: #edf1ed;
+
+      padding: 16px;
+
+      margin-top: 15px;
+
+      border-radius: 10px;
+
+      text-align: left;
+
+      white-space: pre-wrap;
+
+      overflow-wrap: anywhere;
+
+    }
+
+    #mensaje {
+
+      margin-top: 14px;
+
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <div class="caja">
+
+    <h1>Compartir experiencias</h1>
+
+    <p>Un espacio para compartir vivencias, aprender unos de otros y sentirnos acompañados.</p>
+
+    <p>Comparte solo aquello que te apetezca. Evita incluir nombres reales o datos personales.</p>
+
+    <textarea id="contenido" maxlength="3000"
+
+      placeholder="¿Qué te gustaría compartir con la comunidad?"></textarea>
+
+    <button onclick="publicar()">Compartir experiencia</button>
+
+    <p id="mensaje"></p>
+
+  </div>
+
+  <div class="caja">
+
+    <h2>Experiencias de la comunidad</h2>
+
+    <div id="lista">Cargando experiencias...</div>
+
+  </div>
+
+  <button onclick="location.href='comunidad.html'">
+
+    Volver a Mi comunidad
+
+  </button>
+
+  <script type="module">
+
+    import { supabaseClient } from './supabase.js';
+
+    const lista = document.getElementById('lista');
+
+    const mensaje = document.getElementById('mensaje');
+
+    async function cargarExperiencias() {
+
+      const { data, error } = await supabaseClient
+
+        .from('experiencias')
+
+        .select('id, contenido, created_at')
+
+        .order('created_at', { ascending: false });
+
+      if (error) {
+
+        lista.textContent = 'No se pudieron cargar las experiencias.';
+
+        return;
+
+      }
+
+      lista.replaceChildren();
+
+      if (!data || data.length === 0) {
+
+        lista.textContent = 'Todavía no hay experiencias compartidas. Puedes ser la primera persona en compartir.';
+
+        return;
+
+      }
+
+      data.forEach(item => {
+
+        const tarjeta = document.createElement('div');
+
+        tarjeta.className = 'experiencia';
+
+        tarjeta.textContent = item.contenido;
+
+        lista.appendChild(tarjeta);
+
+      });
+
+    }
+
+    async function publicar() {
+
+      const texto = document.getElementById('contenido').value.trim();
+
+      if (!texto) {
+
+        mensaje.textContent = 'Escribe algo antes de compartir.';
+
+        return;
+
+      }
+
+      const { data, error: errorSesion } =
+
+        await supabaseClient.auth.getUser();
+
+      if (errorSesion || !data.user) {
+
+        mensaje.textContent = 'Necesitas iniciar sesión.';
+
+        return;
+
+      }
+
+      mensaje.textContent = 'Publicando...';
+
+      const { error } = await supabaseClient
+
+        .from('experiencias')
+
+        .insert({
+
+          user_id: data.user.id,
+
+          contenido: texto
+
+        });
+
+      if (error) {
+
+        mensaje.textContent = 'No se pudo publicar: ' + error.message;
+
+        return;
+
+      }
+
+      document.getElementById('contenido').value = '';
+
+      mensaje.textContent = 'Tu experiencia se ha compartido.';
+
+      await cargarExperiencias();
+
+    }
+
+    window.publicar = publicar;
+
+    cargarExperiencias();
+
+  </script>
+
+</body>
+
+</html>
