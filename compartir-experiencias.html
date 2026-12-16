@@ -6,679 +6,603 @@
 
 <head>
 
-  <meta charset="UTF-8">
+<meta charset="UTF-8">
 
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>SiTe - Compartir experiencias</title>
+<title>SiTe - Compartir experiencias</title>
 
-  <style>
+<style>
 
-    body {
+body {
 
-      font-family: Arial, sans-serif;
+  font-family: Arial, sans-serif;
 
-      background: #f5f1eb;
+  background: #f5f1eb;
 
-      color: #35413d;
+  color: #35413d;
 
-      margin: 0;
+  margin: 0;
 
-      padding: 25px 18px;
+  padding: 25px 18px;
 
-      text-align: center;
+  text-align: center;
 
-    }
+}
 
-    .caja {
+.caja {
 
-      max-width: 500px;
+  max-width: 500px;
 
-      margin: 25px auto;
+  margin: 25px auto;
 
-      padding: 24px;
+  padding: 24px;
 
-      background: white;
+  background: white;
 
-      border-radius: 16px;
+  border-radius: 16px;
 
-      box-sizing: border-box;
+  box-sizing: border-box;
 
-    }
+}
 
-    textarea {
+textarea {
 
-      width: 100%;
+  width: 100%;
 
-      box-sizing: border-box;
+  box-sizing: border-box;
 
-      min-height: 150px;
+  min-height: 150px;
 
-      padding: 14px;
+  padding: 14px;
 
-      border: 1px solid #78968a;
+  border: 1px solid #78968a;
 
-      border-radius: 10px;
+  border-radius: 10px;
 
-      font: inherit;
+  font: inherit;
 
-      resize: vertical;
+  resize: vertical;
 
-    }
+}
 
-    select, button {
+select, button {
 
-      width: 100%;
+  width: 100%;
 
-      box-sizing: border-box;
+  box-sizing: border-box;
 
-      padding: 14px;
+  padding: 14px;
 
-      margin-top: 16px;
+  margin-top: 16px;
 
-      border-radius: 9px;
+  border-radius: 9px;
 
-      font-size: 16px;
+  font-size: 16px;
 
-    }
+}
 
-    select {
+select {
 
-      border: 1px solid #78968a;
+  border: 1px solid #78968a;
 
-      background: white;
+  background: white;
 
-      color: #35413d;
+  color: #35413d;
 
-    }
+}
 
-    button {
+button {
 
-      border: none;
+  border: none;
 
-      background: #78968a;
+  background: #78968a;
 
-      color: white;
+  color: white;
 
-      cursor: pointer;
+  cursor: pointer;
 
-    }
+}
 
-    button.secundario {
+button.secundario {
 
-      background: #edf1ed;
+  background: #edf1ed;
 
-      color: #35413d;
+  color: #35413d;
 
-      border: 1px solid #78968a;
+  border: 1px solid #78968a;
 
-    }
+}
 
-    .experiencia {
+button:disabled {
 
-      background: #edf1ed;
+  opacity: .6;
 
-      padding: 16px;
+}
 
-      margin-top: 15px;
+.experiencia {
 
-      border-radius: 10px;
+  background: #edf1ed;
 
-      text-align: left;
+  padding: 16px;
 
-      white-space: pre-wrap;
+  margin-top: 15px;
 
-      overflow-wrap: anywhere;
+  border-radius: 10px;
 
-    }
+  text-align: left;
 
-    .pequeno {
+  white-space: pre-wrap;
 
-      font-size: 13px;
+  overflow-wrap: anywhere;
 
-      color: #59665f;
+}
 
-    }
+.pequeno {
 
-    #mensaje {
+  font-size: 13px;
 
-      margin-top: 14px;
+  color: #59665f;
 
-    }
+}
 
-    .acciones {
+.acciones {
 
-      display: flex;
+  display: flex;
 
-      gap: 8px;
+  gap: 8px;
 
-    }
+}
 
-    .acciones button {
+.acciones button {
 
-      flex: 1;
+  flex: 1;
 
-    }
+}
 
-  </style>
+</style>
 
 </head>
 
 <body>
 
-  <div class="caja">
+<div class="caja">
 
-    <h1>Compartir experiencias</h1>
+<h1>Compartir experiencias</h1>
 
-    <p>
+<p>Un espacio para compartir vivencias, aprender unos de otros y sentirnos acompañados.</p>
 
-      Un espacio para compartir vivencias, aprender unos de otros
+<p>Comparte solo aquello que te apetezca. Evita incluir nombres reales o datos personales.</p>
 
-      y sentirnos acompañados.
+<textarea id="contenido" maxlength="3000"
 
-    </p>
+placeholder="¿Qué te gustaría compartir con la comunidad?"></textarea>
 
-    <p>
+<h3>¿Quién podrá leer tu experiencia?</h3>
 
-      Comparte solo aquello que te apetezca.
+<select id="privacidad">
 
-      Evita incluir nombres reales o datos personales.
+<option value="privado">Guardar en privado. Solo yo.</option>
 
-    </p>
+<option value="comunidad">Compartir con la comunidad</option>
 
-    <textarea
+</select>
 
-      id="contenido"
+<p class="pequeno" id="explicacion">
 
-      maxlength="3000"
+Tu experiencia será privada y solo tú podrás leerla.
 
-      placeholder="¿Qué te gustaría compartir con la comunidad?"
+</p>
 
-    ></textarea>
+<button id="guardar">Guardar experiencia</button>
 
-    <h3>¿Quién podrá leer tu experiencia?</h3>
+<button id="cancelar" class="secundario" hidden>Cancelar modificación</button>
 
-    <select id="privacidad">
+<p id="mensaje" role="status"></p>
 
-      <option value="privado" selected>Guardar en privado. Solo yo.</option>
+</div>
 
-      <option value="grupo">Compartir con un grupo reducido</option>
+<div class="caja">
 
-      <option value="comunidad">Compartir con la comunidad</option>
+<h2>Mis experiencias</h2>
 
-    </select>
+<div id="misExperiencias">Cargando...</div>
 
-    <p class="pequeno" id="explicacionPrivacidad">
+</div>
 
-      Tu experiencia será privada y solo tú podrás leerla.
+<div class="caja">
 
-    </p>
+<h2>Experiencias de la comunidad</h2>
 
-    <button id="botonPublicar" onclick="publicar()">
+<div id="experienciasPublicas">Cargando...</div>
 
-      Guardar experiencia
+</div>
 
-    </button>
+<button id="volver">Volver a Mi comunidad</button>
 
-    <button
+<script type="module">
 
-      id="botonCancelar"
+import { supabaseClient } from './supabase.js';
 
-      class="secundario"
+const TABLA = 'experiencias';
 
-      onclick="cancelarEdicion()"
+const contenido = document.getElementById('contenido');
 
-      style="display:none"
+const privacidad = document.getElementById('privacidad');
 
-    >
+const mensaje = document.getElementById('mensaje');
 
-      Cancelar modificación
+const guardar = document.getElementById('guardar');
 
-    </button>
+const cancelar = document.getElementById('cancelar');
 
-    <p id="mensaje"></p>
+const mis = document.getElementById('misExperiencias');
 
-  </div>
+const publicas = document.getElementById('experienciasPublicas');
 
-  <div class="caja">
+let usuario = null;
 
-    <h2>Mis experiencias</h2>
+let editando = null;
 
-    <div id="misExperiencias">Cargando tus experiencias...</div>
+function informar(texto) {
 
-  </div>
+  mensaje.textContent = texto;
 
-  <div class="caja">
+}
 
-    <h2>Experiencias de la comunidad</h2>
+function actualizarPrivacidad() {
 
-    <div id="experienciasPublicas">
+  const privada = privacidad.value === 'privado';
 
-      Cargando experiencias...
+  document.getElementById('explicacion').textContent = privada
 
-    </div>
+    ? 'Tu experiencia será privada y solo tú podrás leerla.'
 
-  </div>
+    : 'Las personas registradas en SiTe podrán leer tu experiencia.';
 
-  <button onclick="location.href='comunidad.html'">
+  guardar.textContent = editando
 
-    Volver a Mi comunidad
+    ? 'Guardar modificación'
 
-  </button>
+    : privada ? 'Guardar experiencia' : 'Compartir con la comunidad';
 
-  <script type="module">
+}
 
-    import { supabaseClient } from './supabase.js';
+async function iniciar() {
 
-    const contenido = document.getElementById('contenido');
+  try {
 
-    const privacidad = document.getElementById('privacidad');
+    const { data, error } = await supabaseClient.auth.getUser();
 
-    const mensaje = document.getElementById('mensaje');
+    if (error || !data.user) {
 
-    const misExperiencias = document.getElementById('misExperiencias');
+      mis.textContent = 'Necesitas iniciar sesión.';
 
-    const experienciasPublicas =
+      publicas.textContent = 'Necesitas iniciar sesión.';
 
-      document.getElementById('experienciasPublicas');
+      informar('Inicia sesión para continuar.');
 
-    let usuarioActual = null;
-
-    let experienciaEditando = null;
-
-    privacidad.addEventListener('change', actualizarExplicacion);
-
-    function actualizarExplicacion() {
-
-      const opcion = privacidad.value;
-
-      if (opcion === 'privado') {
-
-        document.getElementById('explicacionPrivacidad').textContent =
-
-          'Tu experiencia será privada y solo tú podrás leerla.';
-
-        document.getElementById('botonPublicar').textContent =
-
-          'Guardar experiencia';
-
-      }
-
-      if (opcion === 'grupo') {
-
-        document.getElementById('explicacionPrivacidad').textContent =
-
-          'La función de grupos todavía está en preparación. Tu experiencia no se compartirá con nadie.';
-
-        document.getElementById('botonPublicar').textContent =
-
-          'Guardar experiencia';
-
-      }
-
-      if (opcion === 'comunidad') {
-
-        document.getElementById('explicacionPrivacidad').textContent =
-
-          'Las personas registradas en SiTe podrán leer tu experiencia.';
-
-        document.getElementById('botonPublicar').textContent =
-
-          'Compartir con la comunidad';
-
-      }
+      return;
 
     }
 
-    async function iniciar() {
+    usuario = data.user;
 
-      const { data, error } = await supabaseClient.auth.getUser();
+    await cargarMis();
 
-      if (error || !data.user) {
+    await cargarPublicas();
 
-        mensaje.textContent = 'Necesitas iniciar sesión para continuar.';
+  } catch (error) {
 
-        misExperiencias.textContent = 'Inicia sesión para ver tus experiencias.';
+    informar('Error de conexión: ' + error.message);
 
-        experienciasPublicas.textContent = 'Inicia sesión para ver la comunidad.';
+  }
 
-        return;
+}
 
-      }
+async function cargarMis() {
 
-      usuarioActual = data.user;
+  const { data, error } = await supabaseClient
 
-      await cargarMisExperiencias();
+    .from(TABLA)
 
-      await cargarExperienciasPublicas();
+    .select('id, contenido, privacidad, created_at')
+
+    .eq('user_id', usuario.id)
+
+    .order('created_at', { ascending: false });
+
+  if (error) {
+
+    mis.textContent = 'Error al cargar: ' + error.message;
+
+    return;
+
+  }
+
+  mis.replaceChildren();
+
+  if (!data || data.length === 0) {
+
+    mis.textContent = 'Todavía no has guardado ninguna experiencia.';
+
+    return;
+
+  }
+
+  data.forEach(item => {
+
+    const tarjeta = document.createElement('div');
+
+    tarjeta.className = 'experiencia';
+
+    const texto = document.createElement('p');
+
+    texto.textContent = item.contenido;
+
+    const estado = document.createElement('p');
+
+    estado.className = 'pequeno';
+
+    estado.textContent = item.privacidad === 'privado'
+
+      ? 'Privado. Solo tú puedes leerlo.'
+
+      : 'Compartido con la comunidad.';
+
+    const acciones = document.createElement('div');
+
+    acciones.className = 'acciones';
+
+    const modificar = document.createElement('button');
+
+    modificar.textContent = 'Modificar';
+
+    modificar.onclick = () => editar(item);
+
+    const borrar = document.createElement('button');
+
+    borrar.textContent = 'Borrar';
+
+    borrar.onclick = () => eliminar(item.id);
+
+    acciones.append(modificar, borrar);
+
+    tarjeta.append(texto, estado, acciones);
+
+    mis.appendChild(tarjeta);
+
+  });
+
+}
+
+async function cargarPublicas() {
+
+  const { data, error } = await supabaseClient
+
+    .from(TABLA)
+
+    .select('id, contenido, created_at')
+
+    .eq('privacidad', 'comunidad')
+
+    .order('created_at', { ascending: false });
+
+  if (error) {
+
+    publicas.textContent = 'Error al cargar: ' + error.message;
+
+    return;
+
+  }
+
+  publicas.replaceChildren();
+
+  if (!data || data.length === 0) {
+
+    publicas.textContent = 'Todavía no hay experiencias compartidas.';
+
+    return;
+
+  }
+
+  data.forEach(item => {
+
+    const tarjeta = document.createElement('div');
+
+    tarjeta.className = 'experiencia';
+
+    tarjeta.textContent = item.contenido;
+
+    publicas.appendChild(tarjeta);
+
+  });
+
+}
+
+async function publicar() {
+
+  if (!usuario) {
+
+    informar('Necesitas iniciar sesión.');
+
+    return;
+
+  }
+
+  const texto = contenido.value.trim();
+
+  if (!texto) {
+
+    informar('Escribe algo antes de guardar.');
+
+    return;
+
+  }
+
+  guardar.disabled = true;
+
+  informar('Guardando...');
+
+  try {
+
+    let resultado;
+
+    if (editando) {
+
+      resultado = await supabaseClient
+
+        .from(TABLA)
+
+        .update({
+
+          contenido: texto,
+
+          privacidad: privacidad.value,
+
+          updated_at: new Date().toISOString()
+
+        })
+
+        .eq('id', editando)
+
+        .eq('user_id', usuario.id);
+
+    } else {
+
+      resultado = await supabaseClient
+
+        .from(TABLA)
+
+        .insert({
+
+          user_id: usuario.id,
+
+          contenido: texto,
+
+          privacidad: privacidad.value
+
+        });
 
     }
 
-    async function cargarMisExperiencias() {
+    if (resultado.error) {
 
-      const { data, error } = await supabaseClient
+      informar('No se pudo guardar: ' + resultado.error.message);
 
-        .from('experiencias')
-
-        .select('id, contenido, privacidad, created_at')
-
-        .eq('user_id', usuarioActual.id)
-
-        .order('created_at', { ascending: false });
-
-      if (error) {
-
-        misExperiencias.textContent =
-
-          'No se pudieron cargar tus experiencias: ' + error.message;
-
-        return;
-
-      }
-
-      misExperiencias.replaceChildren();
-
-      if (!data || data.length === 0) {
-
-        misExperiencias.textContent =
-
-          'Todavía no has guardado ninguna experiencia.';
-
-        return;
-
-      }
-
-      data.forEach(item => {
-
-        const tarjeta = document.createElement('div');
-
-        tarjeta.className = 'experiencia';
-
-        const texto = document.createElement('p');
-
-        texto.textContent = item.contenido;
-
-        const estado = document.createElement('p');
-
-        estado.className = 'pequeno';
-
-        const nombres = {
-
-          privado: 'Privado',
-
-          grupo: 'Grupo reducido (en preparación)',
-
-          comunidad: 'Compartido con la comunidad'
-
-        };
-
-        estado.textContent = 'Privacidad: ' + nombres[item.privacidad];
-
-        const acciones = document.createElement('div');
-
-        acciones.className = 'acciones';
-
-        const modificar = document.createElement('button');
-
-        modificar.textContent = 'Modificar';
-
-        modificar.onclick = () => editarExperiencia(item);
-
-        const borrar = document.createElement('button');
-
-        borrar.textContent = 'Borrar';
-
-        borrar.onclick = () => borrarExperiencia(item.id);
-
-        acciones.append(modificar, borrar);
-
-        tarjeta.append(texto, estado, acciones);
-
-        misExperiencias.appendChild(tarjeta);
-
-      });
+      return;
 
     }
 
-    async function cargarExperienciasPublicas() {
+    contenido.value = '';
 
-      const { data, error } = await supabaseClient
+    privacidad.value = 'privado';
 
-        .from('experiencias')
+    editando = null;
 
-        .select('id, contenido, created_at')
+    cancelar.hidden = true;
 
-        .eq('privacidad', 'comunidad')
+    actualizarPrivacidad();
 
-        .order('created_at', { ascending: false });
+    informar('Tu experiencia se ha guardado correctamente.');
 
-      if (error) {
+    await cargarMis();
 
-        experienciasPublicas.textContent =
+    await cargarPublicas();
 
-          'No se pudieron cargar las experiencias: ' + error.message;
+  } catch (error) {
 
-        return;
+    informar('Error: ' + error.message);
 
-      }
+  } finally {
 
-      experienciasPublicas.replaceChildren();
+    guardar.disabled = false;
 
-      if (!data || data.length === 0) {
+  }
 
-        experienciasPublicas.textContent =
+}
 
-          'Todavía no hay experiencias compartidas con la comunidad.';
+function editar(item) {
 
-        return;
+  editando = item.id;
 
-      }
+  contenido.value = item.contenido;
 
-      data.forEach(item => {
+  privacidad.value = item.privacidad;
 
-        const tarjeta = document.createElement('div');
+  cancelar.hidden = false;
 
-        tarjeta.className = 'experiencia';
+  actualizarPrivacidad();
 
-        tarjeta.textContent = item.contenido;
+  informar('Estás modificando tu experiencia.');
 
-        experienciasPublicas.appendChild(tarjeta);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 
-      });
+}
 
-    }
+function cancelarEdicion() {
 
-    async function publicar() {
+  editando = null;
 
-      mensaje.textContent = '';
+  contenido.value = '';
 
-      if (!usuarioActual) {
+  privacidad.value = 'privado';
 
-        mensaje.textContent = 'Necesitas iniciar sesión.';
+  cancelar.hidden = true;
 
-        return;
+  actualizarPrivacidad();
 
-      }
+  informar('');
 
-      const texto = contenido.value.trim();
+}
 
-      const opcion = privacidad.value;
+async function eliminar(id) {
 
-      if (!texto) {
+  if (!confirm('¿Quieres borrar esta experiencia?')) return;
 
-        mensaje.textContent = 'Escribe algo antes de guardar.';
+  const { error } = await supabaseClient
 
-        return;
+    .from(TABLA)
 
-      }
+    .delete()
 
-      if (opcion === 'grupo') {
+    .eq('id', id)
 
-        mensaje.textContent =
+    .eq('user_id', usuario.id);
 
-          'Los grupos todavía están en preparación. Elige privado o comunidad.';
+  if (error) {
 
-        return;
+    informar('No se pudo borrar: ' + error.message);
 
-      }
+    return;
 
-      mensaje.textContent = 'Guardando...';
+  }
 
-      let resultado;
+  informar('Experiencia borrada correctamente.');
 
-      if (experienciaEditando) {
+  await cargarMis();
 
-        resultado = await supabaseClient
+  await cargarPublicas();
 
-          .from('experiencias')
+}
 
-          .update({
+guardar.addEventListener('click', publicar);
 
-            contenido: texto,
+cancelar.addEventListener('click', cancelarEdicion);
 
-            privacidad: opcion,
+privacidad.addEventListener('change', actualizarPrivacidad);
 
-            updated_at: new Date().toISOString()
+document.getElementById('volver').addEventListener('click', () => {
 
-          })
+  location.href = 'comunidad.html';
 
-          .eq('id', experienciaEditando)
+});
 
-          .eq('user_id', usuarioActual.id);
+actualizarPrivacidad();
 
-      } else {
+iniciar();
 
-        resultado = await supabaseClient
-
-          .from('experiencia')
-
-          .insert({
-
-            user_id: usuarioActual.id,
-
-            contenido: texto,
-
-            privacidad: opcion
-
-          });
-
-      }
-
-      if (resultado.error) {
-
-        mensaje.textContent =
-
-          'No se pudo guardar: ' + resultado.error.message;
-
-        return;
-
-      }
-
-      contenido.value = '';
-
-      privacidad.value = 'privado';
-
-      experienciaEditando = null;
-
-      document.getElementById('botonPublicar').textContent =
-
-        'Guardar experiencia';
-
-      document.getElementById('botonCancelar').style.display = 'none';
-
-      actualizarExplicacion();
-
-      mensaje.textContent = 'Tu experiencia se ha guardado correctamente.';
-
-      await cargarMisExperiencias();
-
-      await cargarExperienciasPublicas();
-
-    }
-
-    function editarExperiencia(item) {
-
-      experienciaEditando = item.id;
-
-      contenido.value = item.contenido;
-
-      privacidad.value = item.privacidad;
-
-      actualizarExplicacion();
-
-      document.getElementById('botonPublicar').textContent =
-
-        'Guardar modificación';
-
-      document.getElementById('botonCancelar').style.display = 'block';
-
-      mensaje.textContent = 'Estás modificando tu experiencia.';
-
-      window.scrollTo(0, 0);
-
-    }
-
-    function cancelarEdicion() {
-
-      experienciaEditando = null;
-
-      contenido.value = '';
-
-      privacidad.value = 'privado';
-
-      document.getElementById('botonPublicar').textContent =
-
-        'Guardar experiencia';
-
-      document.getElementById('botonCancelar').style.display = 'none';
-
-      actualizarExplicacion();
-
-      mensaje.textContent = '';
-
-    }
-
-    async function borrarExperiencia(id) {
-
-      if (!confirm('¿Quieres borrar esta experiencia?')) return;
-
-      const { error } = await supabaseClient
-
-        .from('experiencias')
-
-        .delete()
-
-        .eq('id', id)
-
-        .eq('user_id', usuarioActual.id);
-
-      if (error) {
-
-        mensaje.textContent =
-
-          'No se pudo borrar: ' + error.message;
-
-        return;
-
-      }
-
-      mensaje.textContent = 'La experiencia se ha borrado.';
-
-      await cargarMisExperiencias();
-
-      await cargarExperienciasPublicas();
-
-    }
-
-    window.publicar = publicar;
-
-    window.cancelarEdicion = cancelarEdicion;
-
-    actualizarExplicacion();
-
-    iniciar();
-
-  </script>
+</script>
 
 </body>
 
