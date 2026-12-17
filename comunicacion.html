@@ -1,3 +1,5 @@
+
+
 <!DOCTYPE html>
 
 <html lang="es">
@@ -8,7 +10,7 @@
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>SiTe - Nuestra comunidad</title>
+  <title>SiTe - Compartir experiencias</title>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -16,117 +18,127 @@
 
     body {
 
-      margin: 0;
-
-      padding: 20px;
-
       font-family: Arial, sans-serif;
 
       background: #f5f1eb;
 
       color: #35413d;
 
-    }
+      margin: 0;
 
-    header {
-
-      text-align: center;
-
-      padding: 22px;
-
-      background: #78968a;
-
-      color: white;
-
-      border-radius: 15px;
+      padding: 20px;
 
     }
 
-    .caja {
+    main {
 
-      max-width: 550px;
+      max-width: 650px;
 
-      margin: 22px auto;
+      margin: 25px auto;
 
-      padding: 23px;
+    }
+
+    h1, h2 { text-align: center; }
+
+    .tarjeta {
 
       background: white;
 
-      border-radius: 16px;
+      padding: 22px;
 
-    }
+      border-radius: 14px;
 
-    textarea, select {
-
-      width: 100%;
-
-      box-sizing: border-box;
-
-      padding: 12px;
-
-      margin: 10px 0;
-
-      border: 1px solid #cbd5ce;
-
-      border-radius: 9px;
-
-      font: inherit;
+      margin-bottom: 20px;
 
     }
 
     textarea {
 
-      min-height: 120px;
-
-    }
-
-    button, .opcion {
-
-      display: block;
-
       width: 100%;
+
+      min-height: 150px;
 
       box-sizing: border-box;
 
-      padding: 14px;
+      padding: 12px;
 
-      margin: 12px 0;
+      border: 1px solid #c8d1cb;
 
-      border: none;
+      border-radius: 8px;
 
-      border-radius: 9px;
+      font-family: Arial, sans-serif;
+
+      font-size: 16px;
+
+      resize: vertical;
+
+    }
+
+    button {
 
       background: #78968a;
 
       color: white;
 
-      text-align: center;
+      border: 0;
 
-      text-decoration: none;
+      padding: 13px 20px;
+
+      border-radius: 8px;
 
       font-size: 16px;
 
       cursor: pointer;
 
-    }
+      margin-top: 15px;
 
-    .tema {
-
-      display: block;
-
-      padding: 8px 0;
+      width: 100%;
 
     }
 
-    .nota {
+    .consentimiento {
 
-      font-size: 13px;
+      display: flex;
 
-      line-height: 1.6;
+      gap: 10px;
 
-      color: #65736d;
+      align-items: flex-start;
+
+      margin-top: 15px;
+
+      line-height: 1.5;
 
     }
+
+    .consentimiento input { margin-top: 4px; }
+
+    .experiencia {
+
+      background: #edf1ed;
+
+      padding: 15px;
+
+      border-radius: 10px;
+
+      margin-top: 12px;
+
+      white-space: pre-wrap;
+
+      overflow-wrap: anywhere;
+
+    }
+
+    #mensaje {
+
+      text-align: center;
+
+      margin-top: 15px;
+
+      font-weight: bold;
+
+    }
+
+    a { color: #35413d; }
 
   </style>
 
@@ -134,192 +146,77 @@
 
 <body>
 
-<header>
+<main>
 
-  <h1>SiTe</h1>
+  <h1>Compartir experiencias</h1>
 
-  <p>Un espacio para encontrarnos</p>
+  <section class="tarjeta">
 
-</header>
+    <p>Este es un espacio para compartir vivencias con personas de tu misma franja de edad.</p>
 
-<div class="caja">
+    <label for="contenido">¿Qué te gustaría compartir?</label>
 
-  <h2>Bienvenido a nuestra comunidad</h2>
+    <textarea id="contenido" placeholder="Escribe aquí tu experiencia..."></textarea>
 
-  <p>
+    <label class="consentimiento">
 
-    Aquí puedes compartir experiencias,
+      <input type="checkbox" id="compartir">
 
-    encontrar personas con inquietudes similares
+      <span>Doy mi consentimiento para compartir este texto con la comunidad de mi misma franja de edad. Entiendo que otras personas podrán leerlo.</span>
 
-    y sentirte acompañado.
+    </label>
 
-  </p>
+    <button id="botonPublicar" onclick="publicar()">Compartir experiencia</button>
 
-  <h3>¿Qué te gustaría hacer?</h3>
+    <p id="mensaje"></p>
 
-  <label class="tema">
+  </section>
 
-    <input type="radio" name="modo" value="hablar" checked>
+  <section class="tarjeta">
 
-    Quiero hablar
+    <h2>Experiencias de la comunidad</h2>
 
-  </label>
+    <div id="publicaciones">Cargando experiencias...</div>
 
-  <label class="tema">
+  </section>
 
-    <input type="radio" name="modo" value="escuchar">
+  <p style="text-align:center;">
 
-    Quiero escuchar
-
-  </label>
-
-  <label class="tema">
-
-    <input type="radio" name="modo" value="ambas">
-
-    Ambas cosas
-
-  </label>
-
-  <h3>¿Con cuántas personas te gustaría compartir?</h3>
-
-  <select id="grupo">
-
-    <option value="1">Con una persona</option>
-
-    <option value="2-3">Con dos o tres personas</option>
-
-    <option value="4-6">En un grupo de cuatro a seis</option>
-
-    <option value="7+">En un grupo más amplio</option>
-
-  </select>
-
-</div>
-
-
-<div class="caja">
-
-  <h3>¿Qué temas te interesan?</h3>
-
-  <label class="tema"><input type="checkbox" value="Amor y sentimientos"> Amor y sentimientos</label>
-
-  <label class="tema"><input type="checkbox" value="Amistad"> Amistad</label>
-
-  <label class="tema"><input type="checkbox" value="Familia"> Familia</label>
-
-  <label class="tema"><input type="checkbox" value="Desahogo"> Desahogo</label>
-
-  <label class="tema"><input type="checkbox" value="Vida y experiencias"> Vida y experiencias</label>
-
-  <label class="tema"><input type="checkbox" value="Diversión y ocio"> Diversión y ocio</label>
-
-  <label class="tema"><input type="checkbox" value="Aficiones"> Aficiones</label>
-
-  <label class="tema"><input type="checkbox" value="Trabajo y estudios"> Trabajo y estudios</label>
-
-  <label class="tema"><input type="checkbox" value="Otros temas"> Otros temas</label>
-
-  <button type="button" onclick="guardarPreferencias()">
-
-    Guardar mis preferencias
-
-  </button>
-
-</div>
-
-<div class="caja">
-
-  <h2>¿Quieres compartir algo?</h2>
-
-  <p>
-
-    Tú decides qué quieres compartir
-
-    y qué prefieres mantener privado.
+    <a href="comunidad.html">Volver a Mi comunidad</a>
 
   </p>
 
-  <textarea id="publicacion"
-
-    placeholder="Escribe aquí lo que deseas compartir..."></textarea>
-
-  <label class="tema">
-
-    <input type="checkbox" id="compartir">
-
-    Quiero compartir esta publicación con la comunidad.
-
-  </label>
-
-  <button type="button" onclick="publicar()">
-
-    Compartir publicación
-
-  </button>
-
-  <p id="mensaje" role="status">
-
-    Comprueba tus preferencias antes de publicar.
-
-  </p>
-
-</div>
-
-<div class="caja">
-
-  <h2>Conversaciones de la comunidad</h2>
-
-  <p>
-
-    Aquí aparecerán las publicaciones de personas
-
-    compatibles por edad y temas.
-
-  </p>
-
-  <p id="estadoComunidad" class="nota">
-
-    Estamos preparando el espacio de encuentro.
-
-  </p>
-
-</div>
-
-<div class="caja">
-
-  <a class="opcion" href="espacio.html">Volver a SiTe</a>
-
-  <a class="opcion" href="perfil.html">Mi perfil</a>
-
-</div>
+</main>
 
 <script>
 
-const SUPABASE_URL = 'https://yayccluspgbxltlpfmzn.supabase.co';
+const SUPABASE_URL = "https://yayccluspgbxltlpfmzn.supabase.co";
 
-const SUPABASE_KEY = 'sb_publishable_XkVfHTjGqGwLXL_SQS-isQ_FX5jSP4R';
+const SUPABASE_KEY = "sb_publishable_XkVfHTjGqGwLXL_SQS-isQ_FX5jSP4R";
 
-const supabaseClient = window.supabase.createClient(
-
-  SUPABASE_URL,
-
-  SUPABASE_KEY
-
-);
+const cliente = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let usuarioActual = null;
 
+let miFranjaEdad = null;
+
+function mostrarMensaje(texto) {
+
+  document.getElementById("mensaje").textContent = texto;
+
+}
+
 async function iniciar() {
 
-  const { data, error } = await supabaseClient.auth.getUser();
+  const { data, error } = await cliente.auth.getUser();
 
   if (error || !data.user) {
 
-    document.getElementById('mensaje').textContent =
+    mostrarMensaje("Tu sesión no está iniciada. Vuelve a entrar en SiTe.");
 
-      'Necesitas iniciar sesión para participar en SiTe.';
+    document.getElementById("publicaciones").textContent =
+
+      "Inicia sesión para participar en la comunidad.";
 
     return;
 
@@ -327,99 +224,165 @@ async function iniciar() {
 
   usuarioActual = data.user;
 
-}
+  const { data: perfil, error: errorPerfil } = await cliente
 
-function guardarPreferencias() {
+    .from("perfiles")
 
-  const modo = document.querySelector(
+    .select('"Franja-edad"')
 
-    'input[name="modo"]:checked'
+    .eq("id", usuarioActual.id)
 
-  ).value;
+    .maybeSingle();
 
-  const grupo = document.getElementById('grupo').value;
+  if (errorPerfil || !perfil || !perfil["Franja-edad"]) {
 
-  const temas = Array.from(
+    mostrarMensaje("No hemos podido comprobar tu franja de edad.");
 
-    document.querySelectorAll('input[type="checkbox"][value]:checked')
+    document.getElementById("publicaciones").textContent =
 
-  ).map(c => c.value);
-
-  if (temas.length === 0) {
-
-    document.getElementById('mensaje').textContent =
-
-      'Selecciona al menos un tema.';
+      "No se pueden cargar las experiencias.";
 
     return;
 
   }
 
-  sessionStorage.setItem('modoParticipacion', modo);
+  miFranjaEdad = perfil["Franja-edad"];
 
-  sessionStorage.setItem('numeroPersonas', grupo);
-
-  sessionStorage.setItem('temasSeleccionados', JSON.stringify(temas));
-
-  document.getElementById('mensaje').textContent =
-
-    'Tus preferencias se han guardado en esta sesión.';
+  await cargarExperiencias();
 
 }
 
 async function publicar() {
 
-  const mensaje = document.getElementById('mensaje');
+  if (!usuarioActual || !miFranjaEdad) {
 
-  const contenido = document.getElementById('publicacion').value.trim();
-
-  const compartir = document.getElementById('compartir').checked;
-
-  if (!usuarioActual) {
-
-    mensaje.textContent = 'Necesitas iniciar sesión.';
+    mostrarMensaje("No se ha podido comprobar tu sesión y tu edad.");
 
     return;
 
   }
+
+  const contenido = document.getElementById("contenido").value.trim();
+
+  const consentimiento = document.getElementById("compartir").checked;
+
+  const boton = document.getElementById("botonPublicar");
 
   if (!contenido) {
 
-    mensaje.textContent = 'Escribe algo antes de continuar.';
+    mostrarMensaje("Escribe primero tu experiencia.");
 
     return;
 
   }
 
-  if (!compartir) {
+  if (!consentimiento) {
 
-    mensaje.textContent =
-
-      'Debes marcar la casilla para autorizar que se comparta.';
+    mostrarMensaje("Debes marcar la casilla si deseas compartir el texto.");
 
     return;
 
   }
 
-  const temas = JSON.parse(
+  boton.disabled = true;
 
-    sessionStorage.getItem('temasSeleccionados') || '[]'
+  mostrarMensaje("Guardando tu experiencia...");
 
-  );
+  const { error } = await cliente
 
-  if (temas.length === 0) {
+    .from("experiencias")
 
-    mensaje.textContent =
+    .insert({
 
-      'Primero guarda tus preferencias y selecciona tus temas.';
+      user_id: usuarioActual.id,
+
+      contenido: contenido,
+
+      privacidad: "comunidad",
+
+      franja_edad: miFranjaEdad
+
+    });
+
+  boton.disabled = false;
+
+  if (error) {
+
+    console.error(error);
+
+    mostrarMensaje("No se pudo compartir. Comprueba tu conexión o inténtalo más tarde.");
 
     return;
 
   }
 
-  mensaje.textContent =
+  document.getElementById("contenido").value = "";
 
-    'Todavía debemos configurar las publicaciones en Supabase. Tu texto no se ha enviado.';
+  document.getElementById("compartir").checked = false;
+
+  mostrarMensaje("Tu experiencia se ha compartido correctamente.");
+
+  await cargarExperiencias();
+
+}
+
+async function cargarExperiencias() {
+
+  const zona = document.getElementById("publicaciones");
+
+  const { data, error } = await cliente
+
+    .from("experiencias")
+
+    .select("contenido, created_at")
+
+    .eq("privacidad", "comunidad")
+
+    .eq("franja_edad", miFranjaEdad)
+
+    .order("created_at", { ascending: false });
+
+  if (error) {
+
+    console.error(error);
+
+    zona.textContent = "No se pudieron cargar las experiencias.";
+
+    return;
+
+  }
+
+  zona.replaceChildren();
+
+  if (!data || data.length === 0) {
+
+    zona.textContent = "Todavía no hay experiencias compartidas.";
+
+    return;
+
+  }
+
+  data.forEach(function(experiencia) {
+
+    const tarjeta = document.createElement("article");
+
+    tarjeta.className = "experiencia";
+
+    const texto = document.createElement("p");
+
+    texto.textContent = experiencia.contenido;
+
+    const fecha = document.createElement("small");
+
+    fecha.textContent = new Date(experiencia.created_at).toLocaleDateString("es-ES");
+
+    tarjeta.appendChild(texto);
+
+    tarjeta.appendChild(fecha);
+
+    zona.appendChild(tarjeta);
+
+  });
 
 }
 
