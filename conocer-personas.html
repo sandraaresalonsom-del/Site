@@ -86,6 +86,14 @@
 
     }
 
+    button:disabled {
+
+      opacity: 0.6;
+
+      cursor: wait;
+
+    }
+
     select {
 
       width: 100%;
@@ -214,7 +222,7 @@
 
   <label class="tema"><input type="checkbox" value="Otros temas"> Otros temas</label>
 
-  <button type="button" onclick="guardarPreferencias()">
+  <button type="button" id="guardar" onclick="guardarPreferencias()">
 
     Guardar mis preferencias
 
@@ -260,53 +268,159 @@
 
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 
-function guardarPreferencias() {
+const SUPABASE_URL = "https://yayccluspgbxltlpfmzn.supabase.co";
 
-  const modo = document.querySelector(
+const SUPABASE_KEY = "sb_publishable_XkVfHTjGqGwLXL_SQS-isQ_FX5jSP4R";
 
-    'input[name="modo"]:checked'
+const cliente = window.supabase.createClient(
 
-  ).value;
+  SUPABASE_URL,
 
-  const grupo = document.getElementById("grupo").value;
+  SUPABASE_KEY
 
-  const temas = Array.from(
+);
 
-    document.querySelectorAll(
+async function guardarPreferencias() {
 
-      'input[type="checkbox"]:checked'
+  const boton = document.getElementById("guardar");
 
-    )
+  const mensaje = document.getElementById("mensaje");
 
-  ).map(c => c.value);
+  boton.disabled = true;
 
-  if (temas.length === 0) {
+  mensaje.textContent = "Guardando tus preferencias...";
 
-    document.getElementById("mensaje").textContent =
+  try {
 
-      "Selecciona al menos un tema.";
+    const { data: resultadoUsuario, error: errorUsuario } =
 
-    return;
+      await cliente.auth.getUser();
+
+    if (errorUsuario) throw errorUsuario;
+
+    const usuario = resultadoUsuario.user;
+
+    if (!usuario) {
+
+      mensaje.textContent =
+
+        "Tu sesión no está iniciada. Entra en SiTe y vuelve a intentarlo.";
+
+      return;
+
+    }
+
+    const modo = document.querySelector(
+
+      'input[name="modo"]:checked'
+
+    ).value;
+
+    const grupo = document.getElementById("grupo").value;
+
+    const temas = Array.from(
+
+      document.querySelectorAll(
+
+        'input[type="checkbox"]:checked'
+
+      )
+
+    ).map(c => c.value);
+
+    if (temas.length === 0) {
+
+      mensaje.textContent = "Selecciona al menos un tema.";
+
+      return;
+
+    }
+
+    const { data: perfil, error: errorPerfil } = await cliente
+
+      .from("perfiles")
+
+      .select("*")
+
+      .eq("id", usuario.id)
+
+      .maybeSingle();
+
+    if (errorPerfil) throw errorPerfil;
+
+    const franjaEdad = perfil && perfil["Franja-edad"];
+
+    if (!franjaEdad) {
+
+      mensaje.textContent =
+
+        "No encontramos tu franja de edad en tu perfil. Completa primero tu perfil.";
+
+      return;
+
+    }
+
+    const preferencias = {
+
+      user_id: usuario.id,
+
+      modo: modo,
+
+      numero_personas: grupo,
+
+      temas: temas,
+
+      franja_edad: franjaEdad
+
+    };
+
+    const { error: errorGuardado } = await cliente
+
+      .from("preferencias")
+
+      .upsert(preferencias, {
+
+        onConflict: "user_id"
+
+      });
+
+    if (errorGuardado) throw errorGuardado;
+
+    sessionStorage.setItem("modoParticipacion", modo);
+
+    sessionStorage.setItem("numeroPersonas", grupo);
+
+    sessionStorage.setItem(
+
+      "temasSeleccionados",
+
+      JSON.stringify(temas)
+
+    );
+
+    mensaje.textContent =
+
+      "Tus preferencias se han guardado correctamente.";
+
+  } catch (error) {
+
+    console.error("Error al guardar preferencias:", error);
+
+    mensaje.textContent =
+
+      "No se pudieron guardar tus preferencias. " +
+
+      (error.message || "Comprueba tu conexión e inténtalo de nuevo.");
+
+  } finally {
+
+    boton.disabled = false;
 
   }
-
-  sessionStorage.setItem("modoParticipacion", modo);
-
-  sessionStorage.setItem("numeroPersonas", grupo);
-
-  sessionStorage.setItem(
-
-    "temasSeleccionados",
-
-    JSON.stringify(temas)
-
-  );
-
-  document.getElementById("mensaje").textContent =
-
-    "Tus preferencias se han guardado en esta sesión.";
 
 }
 
