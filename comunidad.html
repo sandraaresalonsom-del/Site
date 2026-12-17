@@ -6,144 +6,441 @@
 
 <head>
 
-<meta charset="UTF-8">
+  <meta charset="UTF-8">
 
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Mi comunidad - SiTe</title>
+  <title>SiTe - Compartir experiencias</title>
 
-<style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-body {
+  <style>
 
-  margin: 0;
+    body {
 
-  padding: 25px 20px;
+      font-family: Arial, sans-serif;
 
-  font-family: Arial, sans-serif;
+      background: #f5f1eb;
 
-  background: #f5f1eb;
+      color: #35413d;
 
-  color: #35413d;
+      margin: 0;
 
-  text-align: center;
+      padding: 20px;
 
-}
+    }
 
-h1 {
+    main {
 
-  color: #78968a;
+      max-width: 650px;
 
-}
+      margin: 25px auto;
 
-p {
+    }
 
-  line-height: 1.6;
+    h1, h2 {
 
-}
+      text-align: center;
 
-.contenedor {
+    }
 
-  max-width: 500px;
+    .tarjeta {
 
-  margin: 25px auto;
+      background: white;
 
-}
+      padding: 22px;
 
-.opcion {
+      border-radius: 14px;
 
-  display: block;
+      margin-bottom: 20px;
 
-  background: white;
+    }
 
-  padding: 22px;
+    textarea {
 
-  margin: 18px 0;
+      width: 100%;
 
-  border-radius: 15px;
+      min-height: 150px;
 
-  text-decoration: none;
+      box-sizing: border-box;
 
-  color: #35413d;
+      padding: 12px;
 
-  box-shadow: 0 2px 7px #00000012;
+      border: 1px solid #c8d1cb;
 
-}
+      border-radius: 8px;
 
-.opcion h2 {
+      font-family: Arial, sans-serif;
 
-  color: #78968a;
+      font-size: 16px;
 
-  margin-top: 0;
+      resize: vertical;
 
-}
+    }
 
-.boton {
+    button {
 
-  display: inline-block;
+      background: #78968a;
 
-  background: #78968a;
+      color: white;
 
-  color: white;
+      border: 0;
 
-  padding: 13px 25px;
+      padding: 13px 20px;
 
-  border-radius: 12px;
+      border-radius: 8px;
 
-  text-decoration: none;
+      font-size: 16px;
 
-  margin-top: 20px;
+      cursor: pointer;
 
-}
+      margin-top: 15px;
 
-</style>
+      width: 100%;
+
+    }
+
+    .consentimiento {
+
+      display: flex;
+
+      gap: 10px;
+
+      align-items: flex-start;
+
+      margin-top: 15px;
+
+      line-height: 1.5;
+
+    }
+
+    .consentimiento input {
+
+      margin-top: 4px;
+
+    }
+
+    .experiencia {
+
+      background: #edf1ed;
+
+      padding: 15px;
+
+      border-radius: 10px;
+
+      margin-top: 12px;
+
+      white-space: pre-wrap;
+
+      overflow-wrap: anywhere;
+
+    }
+
+    #mensaje {
+
+      text-align: center;
+
+      margin-top: 15px;
+
+      font-weight: bold;
+
+    }
+
+    a {
+
+      color: #35413d;
+
+    }
+
+  </style>
 
 </head>
 
 <body>
 
-<h1>Mi comunidad</h1>
+<main>
 
-<p>Un espacio para expresarte, escuchar y sentirte acompañado.</p>
+  <h1>Compartir experiencias</h1>
 
-<div class="contenedor">
+  <section class="tarjeta">
 
-<a class="opcion" href="te-escuchamos.html">
+    <p>
 
-<h2>Quiero desahogarme</h2>
+      Este es un espacio para compartir vivencias con personas
 
-<p>Un lugar donde expresar lo que llevas dentro.</p>
+      que pertenecen a tu misma franja de edad.
 
-</a>
+    </p>
 
-<a class="opcion" href="comunicacion.html">
+    <label for="contenido">
 
-<h2>Compartir experiencias</h2>
+      ¿Qué te gustaría compartir?
 
-<p>Compartir vivencias y sentir que no estás solo.</p>
+    </label>
 
-</a>
+    <textarea
 
-<a class="opcion" href="conocer-personas.html">
+      id="contenido"
 
-<h2>Conocer personas</h2>
+      placeholder="Escribe aquí tu experiencia..."
 
-<p>Encontrar personas con quienes conversar.</p>
+    ></textarea>
 
-</a>
+    <label class="consentimiento">
 
-<a class="opcion" href="escuchar.html">
+      <input type="checkbox" id="compartir">
 
-<h2>Escuchar y acompañar</h2>
+      <span>
 
-<p>Estar presente para otras personas.</p>
+        Doy mi consentimiento para compartir este texto
 
-</a>
+        con la comunidad de mi misma franja de edad.
 
-</div>
+        Entiendo que otras personas podrán leerlo.
 
-<a class="boton" href="bienvenido.html">Volver</a>
+      </span>
+
+    </label>
+
+    <button id="botonPublicar" onclick="publicar()">
+
+      Compartir experiencia
+
+    </button>
+
+    <p id="mensaje"></p>
+
+  </section>
+
+  <section class="tarjeta">
+
+    <h2>Experiencias de la comunidad</h2>
+
+    <div id="publicaciones">
+
+      Cargando experiencias...
+
+    </div>
+
+  </section>
+
+  <p style="text-align:center;">
+
+    <a href="comunidad.html">Volver a Mi comunidad</a>
+
+  </p>
+
+</main>
+
+<script>
+
+  const SUPABASE_URL = "https://yayccluspgbxltlpfmzn.supabase.co";
+
+  const SUPABASE_KEY = "sb_publishable_XkVfHTjGqGwLXL_SQS-isQ_FX5jSP4R";
+
+  const cliente = window.supabase.createClient(
+
+    SUPABASE_URL,
+
+    SUPABASE_KEY
+
+  );
+
+  let usuarioActual = null;
+
+  let miFranjaEdad = null;
+
+  function mostrarMensaje(texto) {
+
+    document.getElementById("mensaje").textContent = texto;
+
+  }
+
+  async function iniciar() {
+
+    const { data, error } = await cliente.auth.getUser();
+
+    if (error || !data.user) {
+
+      mostrarMensaje("Tu sesión no está iniciada. Vuelve a entrar en SiTe.");
+
+      document.getElementById("publicaciones").textContent =
+
+        "Inicia sesión para participar en la comunidad.";
+
+      return;
+
+    }
+
+    usuarioActual = data.user;
+
+    const { data: perfil, error: errorPerfil } = await cliente
+
+      .from("perfiles")
+
+      .select('"Franja-edad"')
+
+      .eq("id", usuarioActual.id)
+
+      .maybeSingle();
+
+    if (errorPerfil || !perfil || !perfil["Franja-edad"]) {
+
+      mostrarMensaje("No hemos podido comprobar tu franja de edad.");
+
+      document.getElementById("publicaciones").textContent =
+
+        "No se pueden cargar las experiencias.";
+
+      return;
+
+    }
+
+    miFranjaEdad = perfil["Franja-edad"];
+
+    await cargarExperiencias();
+
+  }
+
+  async function publicar() {
+
+    if (!usuarioActual || !miFranjaEdad) {
+
+      mostrarMensaje("No se ha podido comprobar tu sesión y tu edad.");
+
+      return;
+
+    }
+
+    const contenido = document.getElementById("contenido").value.trim();
+
+    const consentimiento = document.getElementById("compartir").checked;
+
+    const boton = document.getElementById("botonPublicar");
+
+    if (!contenido) {
+
+      mostrarMensaje("Escribe primero tu experiencia.");
+
+      return;
+
+    }
+
+    if (!consentimiento) {
+
+      mostrarMensaje("Debes marcar la casilla si deseas compartir el texto.");
+
+      return;
+
+    }
+
+    boton.disabled = true;
+
+    mostrarMensaje("Guardando tu experiencia...");
+
+    const { error } = await cliente
+
+      .from("experiencias")
+
+      .insert({
+
+        user_id: usuarioActual.id,
+
+        contenido: contenido,
+
+        privacidad: "comunidad",
+
+        franja_edad: miFranjaEdad
+
+      });
+
+    boton.disabled = false;
+
+    if (error) {
+
+      console.error(error);
+
+      mostrarMensaje("No se pudo compartir. Comprueba tu conexión o inténtalo más tarde.");
+
+      return;
+
+    }
+
+    document.getElementById("contenido").value = "";
+
+    document.getElementById("compartir").checked = false;
+
+    mostrarMensaje("Tu experiencia se ha compartido correctamente.");
+
+    await cargarExperiencias();
+
+  }
+
+  async function cargarExperiencias() {
+
+    const zona = document.getElementById("publicaciones");
+
+    const { data, error } = await cliente
+
+      .from("experiencias")
+
+      .select("contenido, created_at")
+
+      .eq("privacidad", "comunidad")
+
+      .eq("franja_edad", miFranjaEdad)
+
+      .order("created_at", { ascending: false });
+
+    if (error) {
+
+      console.error(error);
+
+      zona.textContent = "No se pudieron cargar las experiencias.";
+
+      return;
+
+    }
+
+    zona.replaceChildren();
+
+    if (!data || data.length === 0) {
+
+      zona.textContent = "Todavía no hay experiencias compartidas. Puedes ser la primera persona en compartir.";
+
+      return;
+
+    }
+
+    data.forEach(function(experiencia) {
+
+      const tarjeta = document.createElement("article");
+
+      tarjeta.className = "experiencia";
+
+      const texto = document.createElement("p");
+
+      texto.textContent = experiencia.contenido;
+
+      const fecha = document.createElement("small");
+
+      fecha.textContent = new Date(experiencia.created_at).toLocaleDateString("es-ES");
+
+      tarjeta.appendChild(texto);
+
+      tarjeta.appendChild(fecha);
+
+      zona.appendChild(tarjeta);
+
+    });
+
+  }
+
+  iniciar();
+
+</script>
 
 </body>
 
 </html>
+
