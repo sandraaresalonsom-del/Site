@@ -599,8 +599,7 @@ async function buscarPersonasCompatibles() {
     console.error("Error al buscar personas:", error);
 
     mensaje.textContent =
-
-      "Ha ocurrido un problema al buscar personas. Inténtalo de nuevo más tarde.";
+  "Error detectado: " + (error.message || String(error));
 
   } finally {
 
