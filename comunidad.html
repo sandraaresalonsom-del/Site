@@ -1,4 +1,4 @@
-
+ 
 
 <!DOCTYPE html>
 
@@ -97,6 +97,14 @@
       margin-top: 15px;
 
       width: 100%;
+
+    }
+
+    button:disabled {
+
+      opacity: 0.6;
+
+      cursor: wait;
 
     }
 
@@ -226,7 +234,7 @@
 
   <p style="text-align:center;">
 
-    <a href="comunidad.html">Volver a Mi comunidad</a>
+    <a href="espacio.html">Volver a Mi comunidad</a>
 
   </p>
 
@@ -406,7 +414,9 @@
 
     if (!data || data.length === 0) {
 
-      zona.textContent = "Todavía no hay experiencias compartidas. Puedes ser la primera persona en compartir.";
+      zona.textContent =
+
+        "Todavía no hay experiencias compartidas. Puedes ser la primera persona en compartir.";
 
       return;
 
@@ -424,7 +434,11 @@
 
       const fecha = document.createElement("small");
 
-      fecha.textContent = new Date(experiencia.created_at).toLocaleDateString("es-ES");
+      fecha.textContent = new Date(
+
+        experiencia.created_at
+
+      ).toLocaleDateString("es-ES");
 
       tarjeta.appendChild(texto);
 
@@ -443,4 +457,3 @@
 </body>
 
 </html>
-
