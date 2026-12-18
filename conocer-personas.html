@@ -128,6 +128,30 @@
 
     }
 
+    .resultado {
+
+      padding: 15px;
+
+      margin: 12px 0;
+
+      background: #edf1ed;
+
+      border-radius: 10px;
+
+    }
+
+    .resultado h4 {
+
+      margin-top: 0;
+
+    }
+
+    #mensaje, #mensajeBusqueda {
+
+      line-height: 1.5;
+
+    }
+
   </style>
 
 </head>
@@ -228,7 +252,31 @@
 
   </button>
 
-  <p id="mensaje" role="status"></p>
+  <p id="mensaje" role="status" aria-live="polite"></p>
+
+</div>
+
+<div class="caja">
+
+  <h3>Personas con intereses similares</h3>
+
+  <p>
+
+    Busca personas de tu misma franja de edad
+
+    que compartan tus intereses.
+
+  </p>
+
+  <button type="button" id="buscar" onclick="buscarPersonasCompatibles()">
+
+    Buscar personas con intereses similares
+
+  </button>
+
+  <p id="mensajeBusqueda" role="status" aria-live="polite"></p>
+
+  <div id="resultados"></div>
 
 </div>
 
@@ -274,7 +322,11 @@
 
 const SUPABASE_URL = "https://yayccluspgbxltlpfmzn.supabase.co";
 
-const SUPABASE_KEY = "sb_publishable_XkVfHTjGqGwLXL_SQS-isQ_FX5jSP4R";
+// Conserva aquí la misma clave publicable que ya tienes
+
+// en tu archivo anterior.
+
+const SUPABASE_KEY = "PEGA_AQUI_TU_CLAVE_PUBLICABLE_ACTUAL";
 
 const cliente = window.supabase.createClient(
 
@@ -412,9 +464,143 @@ async function guardarPreferencias() {
 
     mensaje.textContent =
 
-      "No se pudieron guardar tus preferencias. " +
+      "No se pudieron guardar tus preferencias. Comprueba tu conexión e inténtalo de nuevo.";
 
-      (error.message || "Comprueba tu conexión e inténtalo de nuevo.");
+  } finally {
+
+    boton.disabled = false;
+
+  }
+
+}
+
+async function buscarPersonasCompatibles() {
+
+  const boton = document.getElementById("buscar");
+
+  const mensaje = document.getElementById("mensajeBusqueda");
+
+  const resultados = document.getElementById("resultados");
+
+  boton.disabled = true;
+
+  mensaje.textContent = "Buscando personas compatibles...";
+
+  resultados.replaceChildren();
+
+  try {
+
+    const { data: resultadoUsuario, error: errorUsuario } =
+
+      await cliente.auth.getUser();
+
+    if (errorUsuario) throw errorUsuario;
+
+    if (!resultadoUsuario.user) {
+
+      mensaje.textContent =
+
+        "Tu sesión no está iniciada. Entra en SiTe para continuar.";
+
+      return;
+
+    }
+
+    const { data, error } = await cliente.rpc(
+
+      "buscar_personas_compatibles"
+
+    );
+
+    if (error) {
+
+      console.error("Error en la búsqueda:", error);
+
+      mensaje.textContent =
+
+        "No se ha podido realizar la búsqueda. Inténtalo de nuevo más tarde.";
+
+      return;
+
+    }
+
+    if (!data || data.length === 0) {
+
+      mensaje.textContent =
+
+        "Todavía no encontramos coincidencias. Comprueba que has guardado tus preferencias. Puede que aún no haya otras personas compatibles.";
+
+      return;
+
+    }
+
+    mensaje.textContent =
+
+      "Hemos encontrado estas coincidencias:";
+
+    data.forEach(persona => {
+
+      const tarjeta = document.createElement("div");
+
+      tarjeta.className = "resultado";
+
+      const titulo = document.createElement("h4");
+
+      titulo.textContent = persona.alias || "Persona de SiTe";
+
+      const texto = document.createElement("p");
+
+      texto.textContent = "Temas que tenéis en común:";
+
+      const lista = document.createElement("ul");
+
+      const temas = Array.isArray(persona.temas_comunes)
+
+        ? persona.temas_comunes
+
+        : [];
+
+      temas.forEach(tema => {
+
+        const elemento = document.createElement("li");
+
+        elemento.textContent = tema;
+
+        lista.appendChild(elemento);
+
+      });
+
+      tarjeta.appendChild(titulo);
+
+      tarjeta.appendChild(texto);
+
+      if (temas.length > 0) {
+
+        tarjeta.appendChild(lista);
+
+      } else {
+
+        const sinTemas = document.createElement("p");
+
+        sinTemas.textContent =
+
+          "No hay temas comunes disponibles para mostrar.";
+
+        tarjeta.appendChild(sinTemas);
+
+      }
+
+      resultados.appendChild(tarjeta);
+
+    });
+
+  } catch (error) {
+
+    console.error("Error al buscar personas:", error);
+
+    mensaje.textContent =
+
+      "Ha ocurrido un problema al buscar personas. Inténtalo de nuevo más tarde.";
 
   } finally {
 
