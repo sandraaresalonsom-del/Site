@@ -458,5 +458,88 @@ async function enviarSolicitudEncuentro(receptorId, boton) {
 }
 </script>
 
+async function cargarSolicitudesRecibidas() {
+  const mensaje = document.getElementById("mensajeSolicitudes");
+  const contenedor = document.getElementById("solicitudesRecibidas");
+
+  mensaje.textContent = "Buscando solicitudes...";
+  contenedor.replaceChildren();
+
+  try {
+    const { data, error } = await cliente.rpc(
+      "obtener_solicitudes_encuentro_recibidas"
+    );
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      mensaje.textContent = "No tienes solicitudes pendientes.";
+      return;
+    }
+
+    mensaje.textContent = "Has recibido estas solicitudes:";
+
+    data.forEach(solicitud => {
+      const tarjeta = document.createElement("div");
+      tarjeta.className = "resultado";
+
+      const titulo = document.createElement("p");
+      titulo.textContent = solicitud.alias;
+
+      const aceptar = document.createElement("button");
+      aceptar.textContent = "Aceptar";
+      aceptar.onclick = () =>
+        responderSolicitud(solicitud.solicitud_id, "aceptada");
+
+      const rechazar = document.createElement("button");
+      rechazar.textContent = "Rechazar";
+      rechazar.onclick = () =>
+        responderSolicitud(solicitud.solicitud_id, "rechazada");
+
+      tarjeta.appendChild(titulo);
+      tarjeta.appendChild(aceptar);
+      tarjeta.appendChild(rechazar);
+
+      contenedor.appendChild(tarjeta);
+    });
+
+  } catch (error) {
+    console.error(error);
+    mensaje.textContent =
+      "No se pudieron cargar las solicitudes. " + error.message;
+  }
+}
+
+async function responderSolicitud(id, estado) {
+  try {
+    const { data, error } = await cliente
+      .from("solicitudes_encuentro")
+      .update({ estado: estado })
+      .eq("id", id)
+      .eq("estado", "pendiente")
+      .select("id")
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!data) {
+      alert("No se pudo actualizar la solicitud.");
+      return;
+    }
+
+    alert(
+      estado === "aceptada"
+        ? "Has aceptado el encuentro."
+        : "Has rechazado la solicitud."
+    );
+
+    cargarSolicitudesRecibidas();
+
+  } catch (error) {
+    console.error(error);
+    alert("No se pudo responder: " + error.message);
+  }
+}
+
 </body>
 </html>
