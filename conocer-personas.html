@@ -358,7 +358,8 @@ async function guardarPreferencias() {
 
       franja_edad: franjaActual,
 
-      updated_at: new Date().toISOString()
+   temas: temas,
+franja_edad: franjaActual
 
     }, { onConflict: "user_id" });
 
