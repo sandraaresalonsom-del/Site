@@ -1,0 +1,528 @@
+
+
+<!DOCTYPE html>
+
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>SiTe - Mensajes</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+
+body {
+
+  font-family: Arial, sans-serif;
+
+  background: #f5f1eb;
+
+  color: #35413d;
+
+  margin: 0;
+
+  padding: 20px;
+
+}
+
+main {
+
+  max-width: 650px;
+
+  margin: 20px auto;
+
+}
+
+h1, h2 { text-align: center; }
+
+.tarjeta {
+
+  background: white;
+
+  padding: 20px;
+
+  border-radius: 14px;
+
+  margin-bottom: 18px;
+
+}
+
+.conversacion {
+
+  background: #edf1ed;
+
+  border: 0;
+
+  border-radius: 9px;
+
+  padding: 14px;
+
+  margin: 8px 0;
+
+  width: 100%;
+
+  text-align: left;
+
+  color: #35413d;
+
+  font-size: 16px;
+
+  cursor: pointer;
+
+}
+
+.conversacion.activa {
+
+  border: 2px solid #78968a;
+
+}
+
+.mensaje {
+
+  background: #edf1ed;
+
+  padding: 12px;
+
+  border-radius: 10px;
+
+  margin: 10px 0;
+
+  overflow-wrap: anywhere;
+
+  white-space: pre-wrap;
+
+}
+
+.mio {
+
+  background: #dce9e1;
+
+  margin-left: 12%;
+
+}
+
+textarea {
+
+  width: 100%;
+
+  box-sizing: border-box;
+
+  min-height: 90px;
+
+  padding: 12px;
+
+  border: 1px solid #c8d1cb;
+
+  border-radius: 8px;
+
+  font-size: 16px;
+
+  font-family: Arial;
+
+}
+
+button.enviar {
+
+  width: 100%;
+
+  background: #78968a;
+
+  color: white;
+
+  border: 0;
+
+  border-radius: 8px;
+
+  padding: 13px;
+
+  font-size: 16px;
+
+  margin-top: 12px;
+
+  cursor: pointer;
+
+}
+
+#estado {
+
+  text-align: center;
+
+  font-weight: bold;
+
+  margin: 12px 0;
+
+}
+
+a { color: #35413d; }
+
+</style>
+
+</head>
+
+<body>
+
+<main>
+
+<h1>Mensajes de SiTe</h1>
+
+<section class="tarjeta">
+
+  <h2>Mis conversaciones</h2>
+
+  <div id="conversaciones">Cargando conversaciones...</div>
+
+</section>
+
+<section class="tarjeta">
+
+  <h2 id="tituloConversacion">Tus mensajes</h2>
+
+  <div id="mensajes">
+
+    Selecciona una conversación.
+
+  </div>
+
+  <textarea id="contenido"
+
+    placeholder="Escribe tu mensaje..."
+
+    maxlength="3000"></textarea>
+
+  <button class="enviar" id="botonEnviar" onclick="enviarMensaje()">
+
+    Enviar mensaje
+
+  </button>
+
+  <button class="enviar" onclick="cargarMensajes()">
+
+    Actualizar mensajes
+
+  </button>
+
+  <p id="estado"></p>
+
+</section>
+
+<p style="text-align:center">
+
+  <a href="comunidad.html">Volver a Mi comunidad</a>
+
+</p>
+
+</main>
+
+<script>
+
+const SUPABASE_URL =
+
+"https://yayccluspgbxltlpfmzn.supabase.co";
+
+const SUPABASE_KEY =
+
+"sb_publishable_XkVfHTjGqGwLXL_SQS-isQ_FX5jSP4R";
+
+const cliente = window.supabase.createClient(
+
+  SUPABASE_URL,
+
+  SUPABASE_KEY
+
+);
+
+let usuarioActual = null;
+
+let conversacionActual = null;
+
+let listaConversaciones = [];
+
+function estado(texto) {
+
+  document.getElementById("estado").textContent = texto;
+
+}
+
+async function iniciar() {
+
+  const { data, error } = await cliente.auth.getUser();
+
+  if (error || !data.user) {
+
+    document.getElementById("conversaciones").textContent =
+
+      "Tu sesión no está iniciada. Vuelve a entrar en SiTe.";
+
+    return;
+
+  }
+
+  usuarioActual = data.user;
+
+  await cargarConversaciones();
+
+}
+
+async function cargarConversaciones() {
+
+  const zona = document.getElementById("conversaciones");
+
+  zona.textContent = "Buscando conversaciones...";
+
+  const { data, error } = await cliente
+
+    .from("conversaciones")
+
+    .select("id, participante_1, participante_2, created_at")
+
+    .or(
+
+      "participante_1.eq." + usuarioActual.id +
+
+      ",participante_2.eq." + usuarioActual.id
+
+    )
+
+    .order("created_at", { ascending: false });
+
+  if (error) {
+
+    console.error(error);
+
+    zona.textContent = "No se pudieron cargar las conversaciones.";
+
+    return;
+
+  }
+
+  listaConversaciones = data || [];
+
+  zona.replaceChildren();
+
+  if (listaConversaciones.length === 0) {
+
+    zona.textContent =
+
+      "Todavía no tienes conversaciones disponibles. Las conversaciones aparecen cuando una solicitud de encuentro ha sido aceptada.";
+
+    return;
+
+  }
+
+  const otrosIds = listaConversaciones.map(c =>
+
+    c.participante_1 === usuarioActual.id
+
+      ? c.participante_2
+
+      : c.participante_1
+
+  );
+
+  const { data: perfiles, error: errorPerfiles } = await cliente
+
+    .from("perfiles")
+
+    .select("id, alias")
+
+    .in("id", otrosIds);
+
+  if (errorPerfiles) console.error(errorPerfiles);
+
+  const mapaAlias = {};
+
+  (perfiles || []).forEach(p => {
+
+    mapaAlias[p.id] = p.alias;
+
+  });
+
+  listaConversaciones.forEach(c => {
+
+    const otroId = c.participante_1 === usuarioActual.id
+
+      ? c.participante_2
+
+      : c.participante_1;
+
+    const boton = document.createElement("button");
+
+    boton.className = "conversacion";
+
+    boton.textContent = "Conversación con " +
+
+      (mapaAlias[otroId] || "otra persona");
+
+    boton.onclick = () => abrirConversacion(c.id, boton);
+
+    zona.appendChild(boton);
+
+  });
+
+}
+
+async function abrirConversacion(id, boton) {
+
+  conversacionActual = id;
+
+  document.querySelectorAll(".conversacion").forEach(b => {
+
+    b.classList.remove("activa");
+
+  });
+
+  boton.classList.add("activa");
+
+  document.getElementById("tituloConversacion").textContent =
+
+    boton.textContent;
+
+  await cargarMensajes();
+
+}
+
+async function cargarMensajes() {
+
+  if (!conversacionActual) return;
+
+  const zona = document.getElementById("mensajes");
+
+  zona.textContent = "Cargando mensajes...";
+
+  const { data, error } = await cliente
+
+    .from("mensajes")
+
+    .select("id, conversacion_id, emisor_id, contenido, created_at")
+
+    .eq("conversacion_id", conversacionActual)
+
+    .order("created_at", { ascending: true });
+
+  if (error) {
+
+    console.error(error);
+
+    zona.textContent = "No se pudieron cargar los mensajes.";
+
+    return;
+
+  }
+
+  zona.replaceChildren();
+
+  if (!data || data.length === 0) {
+
+    zona.textContent = "Todavía no hay mensajes. Puedes iniciar la conversación.";
+
+    return;
+
+  }
+
+  data.forEach(m => {
+
+    const elemento = document.createElement("div");
+
+    elemento.className = "mensaje";
+
+    if (m.emisor_id === usuarioActual.id) {
+
+      elemento.classList.add("mio");
+
+    }
+
+    const texto = document.createElement("p");
+
+    texto.textContent = m.contenido;
+
+    const fecha = document.createElement("small");
+
+    fecha.textContent =
+
+      new Date(m.created_at).toLocaleString("es-ES");
+
+    elemento.appendChild(texto);
+
+    elemento.appendChild(fecha);
+
+    zona.appendChild(elemento);
+
+  });
+
+}
+
+async function enviarMensaje() {
+
+  if (!usuarioActual || !conversacionActual) {
+
+    estado("Primero selecciona una conversación.");
+
+    return;
+
+  }
+
+  const campo = document.getElementById("contenido");
+
+  const contenido = campo.value.trim();
+
+  const boton = document.getElementById("botonEnviar");
+
+  if (!contenido) {
+
+    estado("Escribe primero tu mensaje.");
+
+    return;
+
+  }
+
+  boton.disabled = true;
+
+  estado("Enviando mensaje...");
+
+  const { error } = await cliente
+
+    .from("mensajes")
+
+    .insert({
+
+      conversacion_id: conversacionActual,
+
+      emisor_id: usuarioActual.id,
+
+      contenido: contenido
+
+    });
+
+  boton.disabled = false;
+
+  if (error) {
+
+    console.error(error);
+
+    estado("No se pudo enviar el mensaje. Comprueba los permisos RLS.");
+
+    return;
+
+  }
+
+  campo.value = "";
+
+  estado("Mensaje enviado correctamente.");
+
+  await cargarMensajes();
+
+}
+
+iniciar();
+
+</script>
+
+</body>
+  
+
+</html>
