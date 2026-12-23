@@ -30,13 +30,7 @@ body {
 
 }
 
-main {
-
-  max-width: 650px;
-
-  margin: 20px auto;
-
-}
+main { max-width: 650px; margin: 20px auto; }
 
 h1, h2 { text-align: center; }
 
@@ -76,11 +70,7 @@ h1, h2 { text-align: center; }
 
 }
 
-.conversacion.activa {
-
-  border: 2px solid #78968a;
-
-}
+.conversacion.activa { border: 2px solid #78968a; }
 
 .mensaje {
 
@@ -98,13 +88,7 @@ h1, h2 { text-align: center; }
 
 }
 
-.mio {
-
-  background: #dce9e1;
-
-  margin-left: 12%;
-
-}
+.mio { background: #dce9e1; margin-left: 12%; }
 
 textarea {
 
@@ -148,15 +132,9 @@ button.enviar {
 
 }
 
-#estado {
+button:disabled { opacity: 0.6; }
 
-  text-align: center;
-
-  font-weight: bold;
-
-  margin: 12px 0;
-
-}
+#estado { text-align: center; font-weight: bold; margin: 12px 0; }
 
 a { color: #35413d; }
 
@@ -182,11 +160,7 @@ a { color: #35413d; }
 
   <h2 id="tituloConversacion">Tus mensajes</h2>
 
-  <div id="mensajes">
-
-    Selecciona una conversación.
-
-  </div>
+  <div id="mensajes">Selecciona una conversación.</div>
 
   <textarea id="contenido"
 
@@ -220,13 +194,9 @@ a { color: #35413d; }
 
 <script>
 
-const SUPABASE_URL =
+const SUPABASE_URL = "https://yayccluspgbxltlpfmzn.supabase.co";
 
-"https://yayccluspgbxltlpfmzn.supabase.co";
-
-const SUPABASE_KEY =
-
-"sb_publishable_XkVfHTjGqGwLXL_SQS-isQ_FX5jSP4R";
+const SUPABASE_KEY = "sb_publishable_XkVfHTjGqGwLXL_SQS-isQ_FX5jSP4R";
 
 const cliente = window.supabase.createClient(
 
@@ -240,11 +210,25 @@ let usuarioActual = null;
 
 let conversacionActual = null;
 
-let listaConversaciones = [];
-
 function estado(texto) {
 
   document.getElementById("estado").textContent = texto;
+
+}
+
+function mostrarError(error) {
+
+  console.error("Error Supabase:", error);
+
+  estado(
+
+    "Error: " +
+
+    (error.message || "No se pudo completar la operación.") +
+
+    (error.code ? " (" + error.code + ")" : "")
+
+  );
 
 }
 
@@ -278,7 +262,7 @@ async function cargarConversaciones() {
 
     .from("conversaciones")
 
-    .select("id, participante_1, participante_2, created_at")
+    .select("uuid, participante_1, participante_2, created_at")
 
     .or(
 
@@ -292,29 +276,29 @@ async function cargarConversaciones() {
 
   if (error) {
 
-    console.error(error);
-
     zona.textContent = "No se pudieron cargar las conversaciones.";
+
+    console.error(error);
 
     return;
 
   }
 
-  listaConversaciones = data || [];
+  const lista = data || [];
 
   zona.replaceChildren();
 
-  if (listaConversaciones.length === 0) {
+  if (lista.length === 0) {
 
     zona.textContent =
 
-      "Todavía no tienes conversaciones disponibles. Las conversaciones aparecen cuando una solicitud de encuentro ha sido aceptada.";
+      "Todavía no tienes conversaciones disponibles.";
 
     return;
 
   }
 
-  const otrosIds = listaConversaciones.map(c =>
+  const otrosIds = lista.map(c =>
 
     c.participante_1 === usuarioActual.id
 
@@ -342,7 +326,7 @@ async function cargarConversaciones() {
 
   });
 
-  listaConversaciones.forEach(c => {
+  lista.forEach(c => {
 
     const otroId = c.participante_1 === usuarioActual.id
 
@@ -354,11 +338,11 @@ async function cargarConversaciones() {
 
     boton.className = "conversacion";
 
-    boton.textContent = "Conversación con " +
+    boton.textContent =
 
-      (mapaAlias[otroId] || "otra persona");
+      "Conversación con " + (mapaAlias[otroId] || "otra persona");
 
-    boton.onclick = () => abrirConversacion(c.id, boton);
+    boton.onclick = () => abrirConversacion(c.uuid, boton);
 
     zona.appendChild(boton);
 
@@ -366,9 +350,9 @@ async function cargarConversaciones() {
 
 }
 
-async function abrirConversacion(id, boton) {
+async function abrirConversacion(uuid, boton) {
 
-  conversacionActual = id;
+  conversacionActual = uuid;
 
   document.querySelectorAll(".conversacion").forEach(b => {
 
@@ -398,17 +382,19 @@ async function cargarMensajes() {
 
     .from("mensajes")
 
-    .select("id, conversacion_id, emisor_id, contenido, created_at")
+    .select("id, conversacion_id_at, emisor_id, contenido, create_at")
 
-    .eq("conversacion_id", conversacionActual)
+    .eq("conversacion_id_at", conversacionActual)
 
-    .order("created_at", { ascending: true });
+    .order("create_at", { ascending: true });
 
   if (error) {
 
+    zona.textContent = "No se pudieron cargar los mensajes.";
+
     console.error(error);
 
-    zona.textContent = "No se pudieron cargar los mensajes.";
+    estado("Error al cargar: " + error.message);
 
     return;
 
@@ -418,7 +404,9 @@ async function cargarMensajes() {
 
   if (!data || data.length === 0) {
 
-    zona.textContent = "Todavía no hay mensajes. Puedes iniciar la conversación.";
+    zona.textContent =
+
+      "Todavía no hay mensajes. Puedes iniciar la conversación.";
 
     return;
 
@@ -442,9 +430,11 @@ async function cargarMensajes() {
 
     const fecha = document.createElement("small");
 
-    fecha.textContent =
+    fecha.textContent = m.create_at
 
-      new Date(m.created_at).toLocaleString("es-ES");
+      ? new Date(m.create_at).toLocaleString("es-ES")
+
+      : "";
 
     elemento.appendChild(texto);
 
@@ -490,7 +480,7 @@ async function enviarMensaje() {
 
     .insert({
 
-      conversacion_id: conversacionActual,
+      conversacion_id_at: conversacionActual,
 
       emisor_id: usuarioActual.id,
 
@@ -502,9 +492,7 @@ async function enviarMensaje() {
 
   if (error) {
 
-    console.error(error);
-
-    estado("No se pudo enviar el mensaje. Comprueba los permisos RLS.");
+    mostrarError(error);
 
     return;
 
@@ -523,6 +511,5 @@ iniciar();
 </script>
 
 </body>
-  
 
 </html>
