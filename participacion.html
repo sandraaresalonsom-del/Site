@@ -1,149 +1,373 @@
+
+
 <!DOCTYPE html>
+
 <html lang="es">
+
 <head>
+
   <meta charset="UTF-8">
+
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>SiTe - Cómo participar</title>
+
   <style>
+
     body {
+
       font-family: Arial, sans-serif;
+
       background: #f5f1eb;
+
       color: #35413d;
+
       text-align: center;
+
       padding: 30px 20px;
+
     }
+
     .caja {
+
       max-width: 420px;
+
       margin: 35px auto;
+
       padding: 25px;
+
       background: white;
+
       border-radius: 16px;
+
     }
+
     .opcion {
+
       display: block;
+
       text-align: left;
+
       padding: 16px;
+
       margin: 14px 0;
+
       border: 1px solid #78968a;
+
       border-radius: 10px;
+
       cursor: pointer;
+
     }
+
     select, button {
+
       width: 100%;
+
       padding: 14px;
+
       margin-top: 20px;
+
       border-radius: 8px;
+
       font-size: 16px;
+
     }
+
     select {
+
       border: 1px solid #78968a;
+
       background: white;
+
       color: #35413d;
+
     }
+
     button {
+
       border: none;
+
       background: #78968a;
+
       color: white;
+
       cursor: pointer;
+
     }
+
   </style>
+
 </head>
+
 <body>
+
   <div class="caja">
+
     <h1>SiTe</h1>
+
     <h2>¿Cómo te gustaría participar?</h2>
+
     <p>No tienes que contar nada si todavía no te apetece.</p>
 
     <label class="opcion">
+
       <input type="checkbox" name="modo" value="hablar">
+
       Quiero hablar y compartir lo que siento.
+
     </label>
 
     <label class="opcion">
+
       <input type="checkbox" name="modo" value="escuchar">
+
       Prefiero escuchar y acompañar.
+
     </label>
 
     <h3>¿Con cuántas personas te gustaría compartir?</h3>
 
     <select id="numeroPersonas">
+
       <option value="">Elige una opción</option>
+
       <option value="1">1 persona</option>
+
       <option value="2">2 personas</option>
+
       <option value="3">3 personas</option>
+
       <option value="4">4 personas</option>
+
       <option value="5">5 personas</option>
+
       <option value="indiferente">Me da igual el número</option>
+
     </select>
 
-    <button onclick="continuar()">Continuar</button>
+    <button id="continuarBtn" onclick="continuar()">Continuar</button>
+
     <p id="mensaje"></p>
+
   </div>
 
   <script type="module">
+
     import { supabaseClient } from './supabase.js';
 
     async function continuar() {
+
       const mensaje = document.getElementById('mensaje');
 
-      const { data, error: errorSesion } =
-        await supabaseClient.auth.getUser();
+      const boton = document.getElementById('continuarBtn');
 
-      if (errorSesion || !data.user) {
-        mensaje.textContent = 'Necesitas iniciar sesión.';
-        return;
-      }
+      boton.disabled = true;
 
-      const selecciones = document.querySelectorAll(
-        'input[name="modo"]:checked'
-      );
+      mensaje.textContent = 'Comprobando tus datos...';
 
-      if (selecciones.length === 0) {
-        mensaje.textContent = 'Elige cómo te gustaría participar.';
-        return;
-      }
+      try {
 
-      const numero = document.getElementById('numeroPersonas').value;
+        const { data, error: errorSesion } =
 
-      if (!numero) {
-        mensaje.textContent = 'Elige cuántas personas prefieres.';
-        return;
-      }
+          await supabaseClient.auth.getUser();
 
-      const modos = Array.from(selecciones).map(opcion => opcion.value);
-      const franjaEdad = sessionStorage.getItem('franjaEdad');
+        if (errorSesion || !data.user) {
 
-      if (!franjaEdad) {
-        mensaje.textContent = 'No encontramos tu franja de edad. Vuelve a completar ese paso.';
-        return;
-      }
+          mensaje.textContent = 'Necesitas iniciar sesión.';
 
-      mensaje.textContent = 'Guardando tus preferencias...';
+          return;
 
-      const { error } = await supabaseClient
-        .from('participaciones')
-        .upsert({
-          user_id: data.user.id,
+        }
+
+        const usuario = data.user;
+
+        const selecciones = document.querySelectorAll(
+
+          'input[name="modo"]:checked'
+
+        );
+
+        if (selecciones.length === 0) {
+
+          mensaje.textContent = 'Elige cómo te gustaría participar.';
+
+          return;
+
+        }
+
+        const numero = document.getElementById('numeroPersonas').value;
+
+        if (!numero) {
+
+          mensaje.textContent = 'Elige cuántas personas prefieres.';
+
+          return;
+
+        }
+
+        const modos = Array.from(selecciones).map(
+
+          opcion => opcion.value
+
+        );
+
+        let franjaEdad = sessionStorage.getItem('franjaEdad');
+
+        if (!franjaEdad) {
+
+          const { data: perfil, error: errorPerfil } =
+
+            await supabaseClient
+
+              .from('perfiles')
+
+              .select('*')
+
+              .eq('id', usuario.id)
+
+              .maybeSingle();
+
+          if (errorPerfil || !perfil) {
+
+            mensaje.textContent =
+
+              'No hemos podido recuperar tu edad. Vuelve a completar ese paso.';
+
+            return;
+
+          }
+
+          franjaEdad = perfil['Franja-edad'];
+
+          if (franjaEdad) {
+
+            sessionStorage.setItem('franjaEdad', franjaEdad);
+
+          }
+
+        }
+
+        franjaEdad = String(franjaEdad || '').toLowerCase();
+
+        if (franjaEdad !== 'menor' && franjaEdad !== 'adulto') {
+
+          mensaje.textContent =
+
+            'No hemos podido comprobar tu franja de edad.';
+
+          return;
+
+        }
+
+        mensaje.textContent = 'Guardando tus preferencias...';
+
+        const { data: existente, error: errorConsulta } =
+
+          await supabaseClient
+
+            .from('preferencias')
+
+            .select('id')
+
+            .eq('user_id', usuario.id)
+
+            .limit(1)
+
+            .maybeSingle();
+
+        if (errorConsulta) {
+
+          mensaje.textContent =
+
+            'No se pudieron consultar tus preferencias: ' +
+
+            errorConsulta.message;
+
+          return;
+
+        }
+
+        const preferencias = {
+
+          user_id: usuario.id,
+
           modo: modos.join(','),
-          numero_personas: numero,
-          franja_edad: franjaEdad,
-          temas: []
-        }, {
-          onConflict: 'user_id'
-        });
 
-      if (error) {
-        mensaje.textContent = 'Error al guardar: ' + error.message;
-        return;
+          numero_personas: numero,
+
+          franja_edad: franjaEdad,
+
+          temas: []
+
+        };
+
+        let resultado;
+
+        if (existente) {
+
+          resultado = await supabaseClient
+
+            .from('preferencias')
+
+            .update(preferencias)
+
+            .eq('id', existente.id);
+
+        } else {
+
+          resultado = await supabaseClient
+
+            .from('preferencias')
+
+            .insert(preferencias);
+
+        }
+
+        if (resultado.error) {
+
+          mensaje.textContent =
+
+            'Error al guardar: ' + resultado.error.message;
+
+          return;
+
+        }
+
+        sessionStorage.setItem(
+
+          'modoParticipacion',
+
+          JSON.stringify(modos)
+
+        );
+
+        sessionStorage.setItem('numeroPersonas', numero);
+
+        sessionStorage.setItem('franjaEdad', franjaEdad);
+
+        mensaje.textContent = '¡Preferencias guardadas!';
+
+        window.location.href = 'temas.html';
+
+      } catch (error) {
+
+        mensaje.textContent =
+
+          'Ha ocurrido un error: ' + error.message;
+
+      } finally {
+
+        boton.disabled = false;
+
       }
 
-      sessionStorage.setItem('modoParticipacion', JSON.stringify(modos));
-      sessionStorage.setItem('numeroPersonas', numero);
-
-      window.location.href = 'temas.html';
     }
 
     window.continuar = continuar;
+
   </script>
+
 </body>
+
 </html>
