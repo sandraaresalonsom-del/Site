@@ -38,7 +38,11 @@ main {
 
 }
 
-h1, h2, h3 { color: #35413d; }
+h1, h2, h3 {
+
+  color: #35413d;
+
+}
 
 .card {
 
@@ -60,7 +64,11 @@ label {
 
 }
 
-input, select { margin-right: 7px; }
+input, select {
+
+  margin-right: 7px;
+
+}
 
 button {
 
@@ -102,13 +110,29 @@ button:disabled {
 
 }
 
-.error { color: #a33b35; }
+.error {
 
-.correcto { color: #426d55; }
+  color: #a33b35;
 
-.aviso { color: #805c35; }
+}
 
-a { color: #526f63; }
+.correcto {
+
+  color: #426d55;
+
+}
+
+.aviso {
+
+  color: #805c35;
+
+}
+
+a {
+
+  color: #526f63;
+
+}
 
 </style>
 
@@ -211,7 +235,6 @@ a { color: #526f63; }
 const SUPABASE_URL = "https://yayccluspgbxltlpfmzn.supabase.co";
 
 const SUPABASE_KEY = "sb_publishable_XkVfHTjGqGwLXL_SQS-isQ_FX5jSP4R";
-
 
 const cliente = window.supabase.createClient(
 
@@ -735,36 +758,73 @@ async function cargarSolicitudes() {
 
 // =====================================
 
-// BUSCAR CONVERSACIÓN EXISTENTE ENTRE DOS async function buscarConversacionDeLaPareja(otroUsuarioId) {
+// BUSCAR CONVERSACIÓN DE LA PAREJA
 
-  const { data, error } = await cliente
+// =====================================
+
+async function buscarConversacionDeLaPareja(otroUsuarioId) {
+
+  const consultaDirecta = await cliente
+
     .from("conversaciones")
+
     .select("id,uuid,participante_1,participante_2")
-    .or(
-      "and(participante_1.eq." + usuarioActual.id +
-      ",participante_2.eq." + otroUsuarioId +
-      "),and(participante_1.eq." + otroUsuarioId +
-      ",participante_2.eq." + usuarioActual.id + ")"
+
+    .eq("participante_1", usuarioActual.id)
+
+    .eq("participante_2", otroUsuarioId);
+
+  if (consultaDirecta.error) {
+
+    throw new Error(
+
+      "No se pudo consultar la conversación: " + consultaDirecta.error.message
+
     );
 
-  if (error) {
-    throw new Error(
-      "No se pudo consultar la conversación: " + error.message
-    );
   }
 
-  if (!data || data.length === 0) return null;
+  const consultaInversa = await cliente
 
-  if (data.length > 1) {
+    .from("conversaciones")
+
+    .select("id,uuid,participante_1,participante_2")
+
+    .eq("participante_1", otroUsuarioId)
+
+    .eq("participante_2", usuarioActual.id);
+
+  if (consultaInversa.error) {
+
     throw new Error(
+
+      "No se pudo consultar la conversación: " + consultaInversa.error.message
+
+    );
+
+  }
+
+  const conversaciones = [
+
+    ...(consultaDirecta.data || []),
+
+    ...(consultaInversa.data || [])
+
+  ];
+
+  if (conversaciones.length > 1) {
+
+    throw new Error(
+
       "Hay conversaciones duplicadas entre estas dos personas."
+
     );
+
   }
 
-  return data[0];
+  return conversaciones.length === 1 ? conversaciones[0] : null;
+
 }
-
-
 
 // =====================================
 
@@ -779,8 +839,6 @@ async function responderSolicitud(solicitud, nuevoEstado, boton) {
   boton.disabled = true;
 
   try {
-
-    // Solo el receptor puede responder a su solicitud.
 
     const { data: actualizada, error: errorEstado } = await cliente
 
@@ -802,7 +860,9 @@ async function responderSolicitud(solicitud, nuevoEstado, boton) {
 
       throw new Error(
 
-        errorEstado?.message || "La solicitud ya no está pendiente o no se pudo actualizar."
+        errorEstado?.message ||
+
+        "La solicitud ya no está pendiente o no se pudo actualizar."
 
       );
 
@@ -818,11 +878,11 @@ async function responderSolicitud(solicitud, nuevoEstado, boton) {
 
     }
 
-    // Comprobar si ya existe una conversación con esa persona.
+    let conversacion = await buscarConversacionDeLaPareja(
 
-    let conversacion = await buscarConversacionDeLaPareja(solicitud.emisor_id);
+      solicitud.emisor_id
 
-    // Si no existe, crearla.
+    );
 
     if (!conversacion) {
 
@@ -846,15 +906,21 @@ async function responderSolicitud(solicitud, nuevoEstado, boton) {
 
       if (errorCrear) {
 
-        // Si otra operación creó la conversación al mismo tiempo,
+        conversacion = await buscarConversacionDeLaPareja(
 
-        // volver a buscarla antes de dar el error.
+          solicitud.emisor_id
 
-        conversacion = await buscarConversacionDeLaPareja(solicitud.emisor_id);
+        );
 
         if (!conversacion) {
 
-          throw new Error("La solicitud se aceptó, pero no se pudo crear el chat: " + errorCrear.message);
+          throw new Error(
+
+            "La solicitud se aceptó, pero no se pudo crear el chat: " +
+
+            errorCrear.message
+
+          );
 
         }
 
@@ -868,15 +934,15 @@ async function responderSolicitud(solicitud, nuevoEstado, boton) {
 
     if (!conversacion || !conversacion.uuid) {
 
-      throw new Error("La conversación no tiene un UUID válido. No se puede abrir el chat.");
+      throw new Error(
+
+        "La conversación no tiene un UUID válido. No se puede abrir el chat."
+
+      );
 
     }
 
     alert("Solicitud aceptada. Abriendo conversación...");
-
-    // MUY IMPORTANTE: comunicacion.html necesita el UUID,
-
-    // no el identificador numérico id.
 
     window.location.href =
 
