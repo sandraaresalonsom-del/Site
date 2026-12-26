@@ -1,0 +1,327 @@
+
+
+<!DOCTYPE html>
+
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>SiTe - Mis conversaciones</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+
+body {
+
+  font-family: Arial, sans-serif;
+
+  background: #f5f1eb;
+
+  color: #35413d;
+
+  margin: 0;
+
+  padding: 20px;
+
+}
+
+main {
+
+  max-width: 650px;
+
+  margin: 20px auto;
+
+}
+
+h1 { text-align: center; }
+
+.tarjeta {
+
+  background: white;
+
+  padding: 20px;
+
+  border-radius: 14px;
+
+  margin-bottom: 18px;
+
+}
+
+.conversacion {
+
+  display: block;
+
+  width: 100%;
+
+  background: #edf1ed;
+
+  border: 0;
+
+  border-radius: 10px;
+
+  padding: 16px;
+
+  margin: 10px 0;
+
+  color: #35413d;
+
+  text-align: left;
+
+  font-size: 16px;
+
+  cursor: pointer;
+
+}
+
+.conversacion:hover {
+
+  border: 1px solid #78968a;
+
+}
+
+.alias {
+
+  font-weight: bold;
+
+}
+
+.detalle {
+
+  display: block;
+
+  font-size: 13px;
+
+  margin-top: 6px;
+
+  color: #65736b;
+
+}
+
+#estado {
+
+  text-align: center;
+
+  margin: 15px 0;
+
+}
+
+a { color: #35413d; }
+
+</style>
+
+</head>
+
+<body>
+
+<main>
+
+<h1>Mis conversaciones</h1>
+
+<section class="tarjeta">
+
+<p id="estado">Cargando tus conversaciones...</p>
+
+<div id="lista"></div>
+
+</section>
+
+<p style="text-align:center">
+
+<a href="comunidad.html">Volver a Mi comunidad</a>
+
+</p>
+
+</main>
+
+<script>
+
+const SUPABASE_URL = "https://yayccluspgbxltlpfmzn.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_XkVfHTjGqGwLXL_SQS-isQ_F";
+
+const cliente = window.supabase.createClient(
+
+  SUPABASE_URL,
+
+  SUPABASE_KEY
+
+);
+
+let usuarioActual = null;
+
+function mostrarEstado(texto) {
+
+  document.getElementById("estado").textContent = texto;
+
+}
+
+async function iniciar() {
+
+  const { data, error } = await cliente.auth.getUser();
+
+  if (error || !data.user) {
+
+    mostrarEstado("Tu sesión no está iniciada. Vuelve a entrar en SiTe.");
+
+    return;
+
+  }
+
+  usuarioActual = data.user;
+
+  await cargarConversaciones();
+
+}
+
+async function cargarConversaciones() {
+
+  const lista = document.getElementById("lista");
+
+  lista.replaceChildren();
+
+  mostrarEstado("Buscando tus conversaciones...");
+
+  const { data, error } = await cliente
+
+    .from("conversaciones")
+
+    .select("uuid, participante_1, participante_2, created_at")
+
+    .or(
+
+      "participante_1.eq." + usuarioActual.id +
+
+      ",participante_2.eq." + usuarioActual.id
+
+    )
+
+    .order("created_at", { ascending: false });
+
+  if (error) {
+
+    console.error(error);
+
+    mostrarEstado("No se pudieron cargar las conversaciones: " + error.message);
+
+    return;
+
+  }
+
+  if (!data || data.length === 0) {
+
+    mostrarEstado("Todavía no tienes conversaciones disponibles.");
+
+    return;
+
+  }
+
+  const personasVistas = new Set();
+
+  const conversacionesUnicas = [];
+
+  data.forEach(c => {
+
+    const otroId = c.participante_1 === usuarioActual.id
+
+      ? c.participante_2
+
+      : c.participante_1;
+
+    if (!personasVistas.has(otroId)) {
+
+      personasVistas.add(otroId);
+
+      conversacionesUnicas.push({
+
+        conversacion: c,
+
+        otroId: otroId
+
+      });
+
+    }
+
+  });
+
+  const ids = conversacionesUnicas.map(item => item.otroId);
+
+  const { data: perfiles, error: errorPerfiles } = await cliente
+
+    .from("perfiles")
+
+    .select("id, alias")
+
+    .in("id", ids);
+
+  if (errorPerfiles) {
+
+    console.error(errorPerfiles);
+
+    mostrarEstado("No se pudieron cargar los alias: " + errorPerfiles.message);
+
+    return;
+
+  }
+
+  const aliasPorId = {};
+
+  (perfiles || []).forEach(p => {
+
+    aliasPorId[p.id] = p.alias || "Otra persona";
+
+  });
+
+  lista.replaceChildren();
+
+  conversacionesUnicas.forEach(item => {
+
+    const boton = document.createElement("button");
+
+    boton.className = "conversacion";
+
+    const nombre = document.createElement("span");
+
+    nombre.className = "alias";
+
+    nombre.textContent = aliasPorId[item.otroId] || "Otra persona";
+
+    const detalle = document.createElement("span");
+
+    detalle.className = "detalle";
+
+    detalle.textContent = "Abrir conversación";
+
+    boton.appendChild(nombre);
+
+    boton.appendChild(detalle);
+
+    boton.onclick = () => {
+
+      const destino = "comunicacion.html?conversacion=" +
+
+        encodeURIComponent(item.conversacion.uuid);
+
+      window.location.href = destino;
+
+    };
+
+    lista.appendChild(boton);
+
+  });
+
+  mostrarEstado("Tus conversaciones");
+
+}
+
+iniciar();
+
+</script>
+
+</body>
+
+</html>
