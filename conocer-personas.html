@@ -735,41 +735,36 @@ async function cargarSolicitudes() {
 
 // =====================================
 
-// BUSCAR CONVERSACIÓN EXISTENTE ENTRE DOS PERSONAS
-
-// =====================================
-
-async function buscarConversacionDeLaPareja(otroUsuarioId) {
+// BUSCAR CONVERSACIÓN EXISTENTE ENTRE DOS async function buscarConversacionDeLaPareja(otroUsuarioId) {
 
   const { data, error } = await cliente
-
     .from("conversaciones")
-
     .select("id,uuid,participante_1,participante_2")
-
     .or(
-
-      "participante_1.eq." + usuarioActual.id +
-
-      ",participante_2.eq." + usuarioActual.id
-
+      "and(participante_1.eq." + usuarioActual.id +
+      ",participante_2.eq." + otroUsuarioId +
+      "),and(participante_1.eq." + otroUsuarioId +
+      ",participante_2.eq." + usuarioActual.id + ")"
     );
 
   if (error) {
-
-    throw new Error("No se pudieron consultar las conversaciones: " + error.message);
-
+    throw new Error(
+      "No se pudo consultar la conversación: " + error.message
+    );
   }
 
-  return (data || []).find(c =>
+  if (!data || data.length === 0) return null;
 
-    (c.participante_1 === usuarioActual.id && c.participante_2 === otroUsuarioId) ||
+  if (data.length > 1) {
+    throw new Error(
+      "Hay conversaciones duplicadas entre estas dos personas."
+    );
+  }
 
-    (c.participante_2 === usuarioActual.id && c.participante_1 === otroUsuarioId)
-
-  ) || null;
-
+  return data[0];
 }
+
+
 
 // =====================================
 
