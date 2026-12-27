@@ -1,3 +1,5 @@
+
+
 <!DOCTYPE html>
 
 <html lang="es">
@@ -196,17 +198,15 @@ button:disabled {
 
 }
 
-a {
-
-  color: #526e62;
-
-}
+a { color: #526e62; }
 
 #estado {
 
   margin: 12px 0;
 
   font-size: 14px;
+
+  overflow-wrap: anywhere;
 
 }
 
@@ -240,7 +240,9 @@ a {
 
   <div style="margin-top:15px">
 
-    <textarea id="texto"
+    <textarea
+
+      id="texto"
 
       maxlength="3000"
 
@@ -296,7 +298,7 @@ let usuarioActual = null;
 
 let conversacionActual = null;
 
-let aliasActual = 'Tú';
+let enviando = false;
 
 let aliasParticipantes = {};
 
@@ -318,39 +320,97 @@ function informar(mensaje) {
 
 }
 
+function bloquearEnvio(bloquear) {
+
+  botonEnviar.disabled = bloquear || !conversacionActual;
+
+  texto.disabled = bloquear || !conversacionActual;
+
+}
+
 async function iniciar() {
 
-  const { data, error } = await cliente.auth.getUser();
+  try {
 
-  if (error || !data.user) {
+    informar('Comprobando sesión...');
 
-    informar('Debes iniciar sesión para acceder a tus mensajes.');
+    const { data, error } = await cliente.auth.getUser();
 
-    lista.textContent = 'Sesión no iniciada.';
+    if (error) throw error;
 
-    return;
+    if (!data.user) {
 
-  }
+      lista.textContent = 'Debes iniciar sesión.';
 
-  usuarioActual = data.user;
+      informar('No hay una sesión activa.');
 
-  await cargarConversaciones();
+      return;
 
-  const parametros = new URLSearchParams(location.search);
+    }
 
-  const uuid = parametros.get('conversacion');
+    usuarioActual = data.user;
 
-  if (uuid) {
+    await cargarConversaciones();
 
-    await abrirConversacion(uuid);
+    const parametros = new URLSearchParams(location.search);
+
+    const uuid = parametros.get('conversacion');
+
+    if (uuid) {
+
+      await abrirConversacion(uuid);
+
+    } else {
+
+      informar('Selecciona una conversación para comenzar.');
+
+    }
+
+  } catch (error) {
+
+    console.error(error);
+
+    informar('Error al iniciar: ' + error.message);
 
   }
 
 }
 
+async function cargarAlias(otroId) {
+
+  if (aliasParticipantes[otroId]) {
+
+    return aliasParticipantes[otroId];
+
+  }
+
+  const { data, error } = await cliente
+
+    .from('perfiles')
+
+    .select('id, alias')
+
+    .eq('id', otroId)
+
+    .maybeSingle();
+
+  if (error) throw error;
+
+  const nombre = data && data.alias
+
+    ? data.alias
+
+    : 'Persona de la comunidad';
+
+  aliasParticipantes[otroId] = nombre;
+
+  return nombre;
+
+}
+
 async function cargarConversaciones() {
 
-  lista.textContent = 'Cargando...';
+  lista.textContent = 'Cargando conversaciones...';
 
   const { data, error } = await cliente
 
@@ -364,15 +424,9 @@ async function cargarConversaciones() {
 
     );
 
-  if (error) {
+  if (error) throw error;
 
-    lista.textContent = 'No se pudieron cargar las conversaciones.';
-
-    informar(error.message);
-
-    return;
-
-  }
+  lista.innerHTML = '';
 
   if (!data || data.length === 0) {
 
@@ -382,47 +436,17 @@ async function cargarConversaciones() {
 
   }
 
-  const otrosIds = [...new Set(data.map(c =>
+  for (const conversacion of data) {
 
-    c.participante_1 === usuarioActual.id
+    const otroId =
 
-      ? c.participante_2
+      conversacion.participante_1 === usuarioActual.id
 
-      : c.participante_1
+        ? conversacion.participante_2
 
-  ))];
+        : conversacion.participante_1;
 
-  const { data: perfiles, error: errorPerfiles } = await cliente
-
-    .from('perfiles')
-
-    .select('id, alias')
-
-    .in('id', otrosIds);
-
-  aliasParticipantes = {};
-
-  if (!errorPerfiles && perfiles) {
-
-    perfiles.forEach(p => {
-
-      aliasParticipantes[p.id] = p.alias;
-
-    });
-
-  }
-
-  lista.innerHTML = '';
-
-  data.forEach(c => {
-
-    const otroId = c.participante_1 === usuarioActual.id
-
-      ? c.participante_2
-
-      : c.participante_1;
-
-    const nombre = aliasParticipantes[otroId] || 'Persona de la comunidad';
+    const nombre = await cargarAlias(otroId);
 
     const boton = document.createElement('button');
 
@@ -430,185 +454,197 @@ async function cargarConversaciones() {
 
     boton.textContent = nombre;
 
-    if (conversacionActual === c.uuid) {
+    if (conversacionActual === conversacion.uuid) {
 
       boton.classList.add('activa');
 
     }
 
-    boton.onclick = () => abrirConversacion(c.uuid);
+    boton.onclick = () => abrirConversacion(conversacion.uuid);
 
     lista.appendChild(boton);
 
-  });
+  }
 
 }
 
 async function abrirConversacion(uuid) {
 
-  informar('Abriendo conversación...');
+  if (!usuarioActual || !uuid) return;
 
-  const { data, error } = await cliente
+  try {
 
-    .from('conversaciones')
+    informar('Abriendo conversación...');
 
-    .select('uuid, participante_1, participante_2')
+    const { data, error } = await cliente
 
-    .eq('uuid', uuid)
+      .from('conversaciones')
 
-    .maybeSingle();
+      .select('uuid, participante_1, participante_2')
 
-  if (error || !data) {
+      .eq('uuid', uuid)
 
-    informar('No se pudo abrir la conversación.');
+      .maybeSingle();
 
-    return;
+    if (error) throw error;
+
+    if (!data) {
+
+      throw new Error('No se encontró la conversación.');
+
+    }
+
+    if (
+
+      data.participante_1 !== usuarioActual.id &&
+
+      data.participante_2 !== usuarioActual.id
+
+    ) {
+
+      throw new Error('No tienes acceso a esta conversación.');
+
+    }
+
+    const otroId =
+
+      data.participante_1 === usuarioActual.id
+
+        ? data.participante_2
+
+        : data.participante_1;
+
+    const nombre = await cargarAlias(otroId);
+
+    conversacionActual = data.uuid;
+
+    titulo.textContent = 'Conversación con ' + nombre;
+
+    bloquearEnvio(false);
+
+    history.replaceState(
+
+      null,
+
+      '',
+
+      '?conversacion=' + encodeURIComponent(data.uuid)
+
+    );
+
+    await cargarConversaciones();
+
+    await cargarMensajes();
+
+  } catch (error) {
+
+    console.error(error);
+
+    informar('No se pudo abrir la conversación: ' + error.message);
 
   }
-
-  if (
-
-    data.participante_1 !== usuarioActual.id &&
-
-    data.participante_2 !== usuarioActual.id
-
-  ) {
-
-    informar('No tienes acceso a esta conversación.');
-
-    return;
-
-  }
-
-  conversacionActual = data.uuid;
-
-  const otroId = data.participante_1 === usuarioActual.id
-
-    ? data.participante_2
-
-    : data.participante_1;
-
-  titulo.textContent =
-
-    'Conversación con ' +
-
-    (aliasParticipantes[otroId] || 'otra persona');
-
-  texto.disabled = false;
-
-  botonEnviar.disabled = false;
-
-  history.replaceState(
-
-    null,
-
-    '',
-
-    '?conversacion=' + encodeURIComponent(data.uuid)
-
-  );
-
-  await cargarConversaciones();
-
-  await cargarMensajes();
 
 }
 
 async function cargarMensajes() {
 
-  if (!conversacionActual) {
-
-    return;
-
-  }
+  if (!conversacionActual || !usuarioActual) return;
 
   mensajes.textContent = 'Cargando mensajes...';
 
-  const { data, error } = await cliente
+  try {
 
-    .from('mensajes')
+    const { data, error } = await cliente
 
-    .select('id, conversacion_id_at, contenido, created_at, emisor_id')
+      .from('mensajes')
 
-    .eq('conversacion_id_at', conversacionActual)
+      .select('id, conversacion_id_at, contenido, created_at, emisor_id')
 
-    .order('created_at', { ascending: true });
+      .eq('conversacion_id_at', conversacionActual)
 
-  if (error) {
+      .order('created_at', { ascending: true });
+
+    if (error) throw error;
+
+    mensajes.innerHTML = '';
+
+    if (!data || data.length === 0) {
+
+      mensajes.textContent =
+
+        'Todavía no hay mensajes. Puedes comenzar a escribir.';
+
+      informar('');
+
+      return;
+
+    }
+
+    const otroId = document.querySelector('#titulo')
+
+      .textContent.replace('Conversación con ', '');
+
+    data.forEach(m => {
+
+      const bloque = document.createElement('div');
+
+      bloque.className = 'mensaje' +
+
+        (m.emisor_id === usuarioActual.id ? ' mio' : '');
+
+      const alias = document.createElement('div');
+
+      alias.className = 'alias';
+
+      alias.textContent =
+
+        m.emisor_id === usuarioActual.id ? 'Tú' : otroId;
+
+      const contenido = document.createElement('div');
+
+      contenido.textContent = m.contenido || '';
+
+      const fecha = document.createElement('div');
+
+      fecha.className = 'fecha';
+
+      fecha.textContent = m.created_at
+
+        ? new Date(m.created_at).toLocaleString('es-ES')
+
+        : '';
+
+      bloque.appendChild(alias);
+
+      bloque.appendChild(contenido);
+
+      bloque.appendChild(fecha);
+
+      mensajes.appendChild(bloque);
+
+    });
+
+    mensajes.scrollTop = mensajes.scrollHeight;
+
+    informar('');
+
+  } catch (error) {
+
+    console.error(error);
 
     mensajes.textContent = 'No se pudieron cargar los mensajes.';
 
     informar(error.message);
 
-    return;
-
   }
-
-  mensajes.innerHTML = '';
-
-  if (!data || data.length === 0) {
-
-    mensajes.textContent = 'Todavía no hay mensajes. Puedes comenzar a escribir.';
-
-    informar('');
-
-    return;
-
-  }
-
-  data.forEach(m => {
-
-    const bloque = document.createElement('div');
-
-    bloque.className = 'mensaje' +
-
-      (m.emisor_id === usuarioActual.id ? ' mio' : '');
-
-    const nombre = m.emisor_id === usuarioActual.id
-
-      ? 'Tú'
-
-      : titulo.textContent.replace('Conversación con ', '');
-
-    const alias = document.createElement('div');
-
-    alias.className = 'alias';
-
-    alias.textContent = nombre;
-
-    const contenido = document.createElement('div');
-
-    contenido.textContent = m.contenido;
-
-    const fecha = document.createElement('div');
-
-    fecha.className = 'fecha';
-
-    fecha.textContent = m.created_at
-
-      ? new Date(m.created_at).toLocaleString('es-ES')
-
-      : '';
-
-    bloque.appendChild(alias);
-
-    bloque.appendChild(contenido);
-
-    bloque.appendChild(fecha);
-
-    mensajes.appendChild(bloque);
-
-  });
-
-  mensajes.scrollTop = mensajes.scrollHeight;
-
-  informar('');
 
 }
 
 async function enviarMensaje() {
 
-  if (!conversacionActual || !usuarioActual) {
+  if (enviando) return;
+
+  if (!usuarioActual || !conversacionActual) {
 
     informar('Primero selecciona una conversación.');
 
@@ -626,39 +662,81 @@ async function enviarMensaje() {
 
   }
 
-  botonEnviar.disabled = true;
+  try {
 
-  informar('Enviando mensaje...');
+    enviando = true;
 
-  const { error } = await cliente
+    bloquearEnvio(true);
 
-    .from('mensajes')
+    informar('Enviando mensaje...');
 
-    .insert({
+    const { data: conversacion, error: errorConversacion } =
 
-      conversacion_id_at: conversacionActual,
+      await cliente
 
-      emisor_id: usuarioActual.id,
+        .from('conversaciones')
 
-      contenido: contenido
+        .select('uuid, participante_1, participante_2')
 
-    });
+        .eq('uuid', conversacionActual)
 
-  botonEnviar.disabled = false;
+        .maybeSingle();
 
-  if (error) {
+    if (errorConversacion) throw errorConversacion;
+
+    if (
+
+      !conversacion ||
+
+      (
+
+        conversacion.participante_1 !== usuarioActual.id &&
+
+        conversacion.participante_2 !== usuarioActual.id
+
+      )
+
+    ) {
+
+      throw new Error('No tienes permiso para enviar mensajes aquí.');
+
+    }
+
+    const { error } = await cliente
+
+      .from('mensajes')
+
+      .insert({
+
+        conversacion_id_at: conversacionActual,
+
+        emisor_id: usuarioActual.id,
+
+        contenido: contenido
+
+      });
+
+    if (error) throw error;
+
+    texto.value = '';
+
+    await cargarMensajes();
+
+    informar('Mensaje enviado correctamente.');
+
+  } catch (error) {
+
+    console.error(error);
 
     informar('No se pudo enviar el mensaje: ' + error.message);
 
-    return;
+  } finally {
+
+    enviando = false;
+
+    bloquearEnvio(false);
 
   }
-
-  texto.value = '';
-
-  await cargarMensajes();
-
-  informar('Mensaje enviado correctamente.');
 
 }
 
