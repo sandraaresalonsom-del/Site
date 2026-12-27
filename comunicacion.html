@@ -1,5 +1,3 @@
-
-
 <!DOCTYPE html>
 
 <html lang="es">
@@ -140,7 +138,11 @@ button.enviar {
 
 }
 
-button:disabled { opacity: 0.6; }
+button:disabled {
+
+  opacity: 0.6;
+
+}
 
 #estado {
 
@@ -152,7 +154,11 @@ button:disabled { opacity: 0.6; }
 
 }
 
-a { color: #35413d; }
+a {
+
+  color: #35413d;
+
+}
 
 </style>
 
@@ -170,19 +176,31 @@ a { color: #35413d; }
 
 <div id="mensajes">Cargando conversación...</div>
 
-<textarea id="contenido"
+<textarea
+
+id="contenido"
 
 placeholder="Escribe tu mensaje..."
 
-maxlength="3000"></textarea>
+maxlength="3000">
+
+</textarea>
 
 <button class="enviar" id="botonEnviar"
 
-onclick="enviarMensaje()">Enviar mensaje</button>
+onclick="enviarMensaje()">
+
+Enviar mensaje
+
+</button>
 
 <button class="enviar"
 
-onclick="cargarMensajes()">Actualizar mensajes</button>
+onclick="cargarMensajes()">
+
+Actualizar mensajes
+
+</button>
 
 <p id="estado"></p>
 
@@ -190,7 +208,7 @@ onclick="cargarMensajes()">Actualizar mensajes</button>
 
 <p style="text-align:center">
 
-<a href="conversaciones.html">Volver a mis conversaciones</a>
+<a href="conocer-personas.html">Volver a conocer personas</a>
 
 </p>
 
@@ -204,15 +222,19 @@ onclick="cargarMensajes()">Actualizar mensajes</button>
 
 <script>
 
-const SUPABASE_URL = "https://yayccluspgbxltlpfmzn.supabase.co";
+const SUPABASE_URL =
 
-const SUPABASE_KEY = "sb_publishable_XkVfHTjGqGwLXL_SQS-isQ_FX5jSP4R";
+"https://yayccluspgbxltlpfmzn.supabase.co";
+
+const SUPABASE_KEY =
+
+"sb_publishable_XkVfHTjGqGwLXL_SQS-isQ_FX5jSP4R";
 
 const cliente = window.supabase.createClient(
 
-  SUPABASE_URL,
+SUPABASE_URL,
 
-  SUPABASE_KEY
+SUPABASE_KEY
 
 );
 
@@ -234,9 +256,15 @@ function mostrarError(error) {
 
   console.error("Error Supabase:", error);
 
-  estado("Error: " + (error.message || "No se pudo completar la operación.") +
+  estado(
 
-    (error.code ? " (" + error.code + ")" : ""));
+    "Error: " +
+
+    (error.message || "No se pudo completar la operación.") +
+
+    (error.code ? " (" + error.code + ")" : "")
+
+  );
 
 }
 
@@ -274,35 +302,45 @@ async function cargarAlias(ids) {
 
 async function iniciar() {
 
-  const { data, error } = await cliente.auth.getUser();
+  try {
 
-  if (error || !data.user) {
+    const { data, error } = await cliente.auth.getUser();
 
-    document.getElementById("mensajes").textContent =
+    if (error || !data.user) {
+
+      document.getElementById("mensajes").textContent =
 
       "Tu sesión no está iniciada. Vuelve a entrar en SiTe.";
 
-    return;
+      return;
 
-  }
+    }
 
-  usuarioActual = data.user;
+    usuarioActual = data.user;
 
-  const parametros = new URLSearchParams(window.location.search);
+    const parametros =
 
-  const uuid = parametros.get("conversacion");
+    new URLSearchParams(window.location.search);
 
-  if (!uuid) {
+    const uuid = parametros.get("conversacion");
 
-    document.getElementById("mensajes").textContent =
+    if (!uuid) {
+
+      document.getElementById("mensajes").textContent =
 
       "Primero selecciona una conversación.";
 
-    return;
+      return;
+
+    }
+
+    await abrirConversacion(uuid);
+
+  } catch (error) {
+
+    mostrarError(error);
 
   }
-
-  await abrirConversacion(uuid);
 
 }
 
@@ -326,7 +364,7 @@ async function abrirConversacion(uuid) {
 
     document.getElementById("mensajes").textContent =
 
-      "No se pudo abrir la conversación.";
+    "No se pudo abrir la conversación.";
 
     return;
 
@@ -356,17 +394,27 @@ async function abrirConversacion(uuid) {
 
   conversacionActual = conversacion.uuid;
 
-  const otroId = conversacion.participante_1 === usuarioActual.id
+  const otroId =
+
+    conversacion.participante_1 === usuarioActual.id
 
     ? conversacion.participante_2
 
     : conversacion.participante_1;
 
-  await cargarAlias([usuarioActual.id, otroId]);
+  await cargarAlias([
+
+    usuarioActual.id,
+
+    otroId
+
+  ]);
 
   document.getElementById("tituloConversacion").textContent =
 
-    "Conversación con " + (mapaAlias[otroId] || "Otra persona");
+    "Conversación con " +
+
+    (mapaAlias[otroId] || "Otra persona");
 
   await cargarMensajes();
 
@@ -384,15 +432,21 @@ async function cargarMensajes() {
 
     .from("mensajes")
 
-    .select("id, conversacion_id_at, emisor_id, contenido, create_at")
+    .select(
+
+      "id, conversacion_id_at, emisor_id, contenido, created_at"
+
+    )
 
     .eq("conversacion_id_at", conversacionActual)
 
-    .order("create_at", { ascending: true });
+    .order("created_at", { ascending: true });
 
   if (error) {
 
-    zona.textContent = "No se pudieron cargar los mensajes.";
+    zona.textContent =
+
+    "No se pudieron cargar los mensajes.";
 
     mostrarError(error);
 
@@ -416,7 +470,7 @@ async function cargarMensajes() {
 
     zona.textContent =
 
-      "Todavía no hay mensajes. Puedes iniciar la conversación.";
+    "Todavía no hay mensajes. Puedes iniciar la conversación.";
 
     estado("");
 
@@ -430,9 +484,15 @@ async function cargarMensajes() {
 
     elemento.className = "mensaje";
 
-    const esMio = m.emisor_id === usuarioActual.id;
+    const esMio =
 
-    if (esMio) elemento.classList.add("mio");
+    m.emisor_id === usuarioActual.id;
+
+    if (esMio) {
+
+      elemento.classList.add("mio");
+
+    }
 
     const nombre = document.createElement("div");
 
@@ -452,9 +512,9 @@ async function cargarMensajes() {
 
     fecha.className = "fecha";
 
-    fecha.textContent = m.create_at
+    fecha.textContent = m.created_at
 
-      ? new Date(m.create_at).toLocaleString("es-ES")
+      ? new Date(m.created_at).toLocaleString("es-ES")
 
       : "";
 
@@ -500,35 +560,45 @@ async function enviarMensaje() {
 
   estado("Enviando mensaje...");
 
-  const { error } = await cliente
+  try {
 
-    .from("mensajes")
+    const { error } = await cliente
 
-    .insert({
+      .from("mensajes")
 
-      conversacion_id_at: conversacionActual,
+      .insert({
 
-      emisor_id: usuarioActual.id,
+        conversacion_id_at: conversacionActual,
 
-      contenido: contenido
+        emisor_id: usuarioActual.id,
 
-    });
+        contenido: contenido
 
-  boton.disabled = false;
+      });
 
-  if (error) {
+    if (error) {
+
+      mostrarError(error);
+
+      return;
+
+    }
+
+    campo.value = "";
+
+    estado("Mensaje enviado correctamente.");
+
+    await cargarMensajes();
+
+  } catch (error) {
 
     mostrarError(error);
 
-    return;
+  } finally {
+
+    boton.disabled = false;
 
   }
-
-  campo.value = "";
-
-  estado("Mensaje enviado correctamente.");
-
-  await cargarMensajes();
 
 }
 
