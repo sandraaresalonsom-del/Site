@@ -38,11 +38,7 @@ main {
 
 }
 
-h1, h2, h3 {
-
-  color: #35413d;
-
-}
+h1, h2, h3 { color: #35413d; }
 
 .card {
 
@@ -64,11 +60,7 @@ label {
 
 }
 
-input, select {
-
-  margin-right: 7px;
-
-}
+input, select { margin-right: 7px; }
 
 button {
 
@@ -110,29 +102,13 @@ button:disabled {
 
 }
 
-.error {
+.error { color: #a33b35; }
 
-  color: #a33b35;
+.correcto { color: #426d55; }
 
-}
+.aviso { color: #805c35; }
 
-.correcto {
-
-  color: #426d55;
-
-}
-
-.aviso {
-
-  color: #805c35;
-
-}
-
-a {
-
-  color: #526f63;
-
-}
+a { color: #526f63; }
 
 </style>
 
@@ -266,11 +242,43 @@ function obtenerTemas() {
 
 }
 
-// =====================================
+// Generar UUID para cada conversación nueva.
+
+function generarUUID() {
+
+  if (crypto.randomUUID) {
+
+    return crypto.randomUUID();
+
+  }
+
+  const bytes = new Uint8Array(16);
+
+  crypto.getRandomValues(bytes);
+
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+
+  const hex = [...bytes].map(b => b.toString(16).padStart(2, "0"));
+
+  return (
+
+    hex.slice(0, 4).join("") + "-" +
+
+    hex.slice(4, 6).join("") + "-" +
+
+    hex.slice(6, 8).join("") + "-" +
+
+    hex.slice(8, 10).join("") + "-" +
+
+    hex.slice(10, 16).join("")
+
+  );
+
+}
 
 // INICIAR Y COMPROBAR PERFIL
-
-// =====================================
 
 async function iniciar() {
 
@@ -330,11 +338,7 @@ async function iniciar() {
 
 }
 
-// =====================================
-
 // CARGAR PREFERENCIAS
-
-// =====================================
 
 async function cargarPreferencias() {
 
@@ -382,11 +386,7 @@ async function cargarPreferencias() {
 
 }
 
-// =====================================
-
 // GUARDAR PREFERENCIAS
-
-// =====================================
 
 async function guardarPreferencias() {
 
@@ -462,11 +462,7 @@ async function guardarPreferencias() {
 
 }
 
-// =====================================
-
 // BUSCAR PERSONAS COMPATIBLES
-
-// =====================================
 
 async function buscarPersonas() {
 
@@ -542,11 +538,7 @@ async function buscarPersonas() {
 
       botonSolicitud.textContent = "Proponer encuentro";
 
-      botonSolicitud.onclick = () => {
-
-        enviarSolicitud(persona.receptor_id, botonSolicitud);
-
-      };
+      botonSolicitud.onclick = () => enviarSolicitud(persona.receptor_id, botonSolicitud);
 
       tarjeta.append(alias, temas, botonSolicitud);
 
@@ -572,11 +564,7 @@ async function buscarPersonas() {
 
 }
 
-// =====================================
-
 // ENVIAR SOLICITUD
-
-// =====================================
 
 async function enviarSolicitud(receptorId, boton) {
 
@@ -656,11 +644,7 @@ async function enviarSolicitud(receptorId, boton) {
 
 }
 
-// =====================================
-
 // CARGAR SOLICITUDES RECIBIDAS
-
-// =====================================
 
 async function cargarSolicitudes() {
 
@@ -756,11 +740,43 @@ async function cargarSolicitudes() {
 
 }
 
-// =====================================
+// COMPROBAR QUE LAS DOS PERSONAS TIENEN LA MISMA FRANJA
+
+async function comprobarMismaEdad(otroUsuarioId) {
+
+  const { data, error } = await cliente
+
+    .from("perfiles")
+
+    .select('"Franja-edad"')
+
+    .eq("id", otroUsuarioId)
+
+    .maybeSingle();
+
+  if (error) {
+
+    throw new Error("No se pudo comprobar la edad del otro perfil: " + error.message);
+
+  }
+
+  if (!data) {
+
+    throw new Error("No se ha encontrado el perfil de la otra persona.");
+
+  }
+
+  const franjaOtra = String(data["Franja-edad"] || "").toLowerCase();
+
+  if (!["menor", "adulto"].includes(franjaOtra) || franjaOtra !== franjaActual) {
+
+    throw new Error("Por protección, solo se pueden crear conversaciones entre personas de la misma franja de edad.");
+
+  }
+
+}
 
 // BUSCAR CONVERSACIÓN DE LA PAREJA
-
-// =====================================
 
 async function buscarConversacionDeLaPareja(otroUsuarioId) {
 
@@ -776,11 +792,7 @@ async function buscarConversacionDeLaPareja(otroUsuarioId) {
 
   if (consultaDirecta.error) {
 
-    throw new Error(
-
-      "No se pudo consultar la conversación: " + consultaDirecta.error.message
-
-    );
+    throw new Error("No se pudo consultar la conversación: " + consultaDirecta.error.message);
 
   }
 
@@ -796,11 +808,7 @@ async function buscarConversacionDeLaPareja(otroUsuarioId) {
 
   if (consultaInversa.error) {
 
-    throw new Error(
-
-      "No se pudo consultar la conversación: " + consultaInversa.error.message
-
-    );
+    throw new Error("No se pudo consultar la conversación: " + consultaInversa.error.message);
 
   }
 
@@ -814,11 +822,7 @@ async function buscarConversacionDeLaPareja(otroUsuarioId) {
 
   if (conversaciones.length > 1) {
 
-    throw new Error(
-
-      "Hay conversaciones duplicadas entre estas dos personas."
-
-    );
+    throw new Error("Hay conversaciones duplicadas entre estas dos personas. Hay que revisarlas antes de continuar.");
 
   }
 
@@ -826,11 +830,49 @@ async function buscarConversacionDeLaPareja(otroUsuarioId) {
 
 }
 
-// =====================================
+// CREAR CONVERSACIÓN CON UUID EXPLÍCITO
+
+async function crearConversacion(solicitud) {
+
+  const uuidNuevo = generarUUID();
+
+  const { data, error } = await cliente
+
+    .from("conversaciones")
+
+    .insert({
+
+      uuid: uuidNuevo,
+
+      solicitud_id: solicitud.id,
+
+      participante_1: solicitud.emisor_id,
+
+      participante_2: usuarioActual.id
+
+    })
+
+    .select("id,uuid,participante_1,participante_2")
+
+    .single();
+
+  if (error) {
+
+    throw new Error("No se pudo crear la conversación: " + error.message);
+
+  }
+
+  if (!data || !data.uuid) {
+
+    throw new Error("La conversación se creó sin devolver un UUID.");
+
+  }
+
+  return data;
+
+}
 
 // ACEPTAR O RECHAZAR SOLICITUD
-
-// =====================================
 
 async function responderSolicitud(solicitud, nuevoEstado, boton) {
 
@@ -840,11 +882,67 @@ async function responderSolicitud(solicitud, nuevoEstado, boton) {
 
   try {
 
-    const { data: actualizada, error: errorEstado } = await cliente
+    if (nuevoEstado === "rechazada") {
+
+      const { data: rechazada, error } = await cliente
+
+        .from("solicitudes_encuentro")
+
+        .update({ estado: "rechazada" })
+
+        .eq("id", solicitud.id)
+
+        .eq("receptor_id", usuarioActual.id)
+
+        .eq("estado", "pendiente")
+
+        .select("id")
+
+        .maybeSingle();
+
+      if (error || !rechazada) {
+
+        throw new Error(error?.message || "La solicitud ya no está pendiente.");
+
+      }
+
+      alert("Solicitud rechazada.");
+
+      await cargarSolicitudes();
+
+      return;
+
+    }
+
+    // Antes de crear el chat, verificar la franja de edad.
+
+    await comprobarMismaEdad(solicitud.emisor_id);
+
+    // Reutilizar la conversación si ya existe.
+
+    let conversacion = await buscarConversacionDeLaPareja(solicitud.emisor_id);
+
+    // Si no existe, crearla con un UUID generado.
+
+    if (!conversacion) {
+
+      conversacion = await crearConversacion(solicitud);
+
+    }
+
+    if (!conversacion.uuid) {
+
+      throw new Error("No se ha encontrado un UUID válido para el chat.");
+
+    }
+
+    // Aceptar la solicitud solo después de disponer de conversación.
+
+    const { data: aceptada, error: errorEstado } = await cliente
 
       .from("solicitudes_encuentro")
 
-      .update({ estado: nuevoEstado })
+      .update({ estado: "aceptada" })
 
       .eq("id", solicitud.id)
 
@@ -856,93 +954,11 @@ async function responderSolicitud(solicitud, nuevoEstado, boton) {
 
       .maybeSingle();
 
-    if (errorEstado || !actualizada) {
+    if (errorEstado || !aceptada) {
 
-      throw new Error(
-
-        errorEstado?.message ||
-
-        "La solicitud ya no está pendiente o no se pudo actualizar."
-
-      );
+      throw new Error(errorEstado?.message || "No se pudo confirmar la aceptación de la solicitud.");
 
     }
-
-    if (nuevoEstado === "rechazada") {
-
-      alert("Solicitud rechazada.");
-
-      await cargarSolicitudes();
-
-      return;
-
-    }
-
-    let conversacion = await buscarConversacionDeLaPareja(
-
-      solicitud.emisor_id
-
-    );
-
-    if (!conversacion) {
-
-      const { data: nueva, error: errorCrear } = await cliente
-
-        .from("conversaciones")
-
-        .insert({
-
-          solicitud_id: solicitud.id,
-
-          participante_1: solicitud.emisor_id,
-
-          participante_2: usuarioActual.id
-
-        })
-
-        .select("id,uuid,participante_1,participante_2")
-
-        .single();
-
-      if (errorCrear) {
-
-        conversacion = await buscarConversacionDeLaPareja(
-
-          solicitud.emisor_id
-
-        );
-
-        if (!conversacion) {
-
-          throw new Error(
-
-            "La solicitud se aceptó, pero no se pudo crear el chat: " +
-
-            errorCrear.message
-
-          );
-
-        }
-
-      } else {
-
-        conversacion = nueva;
-
-      }
-
-    }
-
-    if (!conversacion || !conversacion.uuid) {
-
-      throw new Error(
-
-        "La conversación no tiene un UUID válido. No se puede abrir el chat."
-
-      );
-
-    }
-
-    alert("Solicitud aceptada. Abriendo conversación...");
 
     window.location.href =
 
@@ -962,11 +978,7 @@ async function responderSolicitud(solicitud, nuevoEstado, boton) {
 
 }
 
-// =====================================
-
 // INICIAR PÁGINA
-
-// =====================================
 
 iniciar();
 
