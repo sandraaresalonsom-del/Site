@@ -32,13 +32,13 @@ body {
 
 main {
 
-  max-width: 650px;
+  max-width: 700px;
 
   margin: auto;
 
 }
 
-h1, h2, h3 { color: #35413d; }
+h1, h2 { color: #35413d; }
 
 .card {
 
@@ -52,16 +52,6 @@ h1, h2, h3 { color: #35413d; }
 
 }
 
-label {
-
-  display: block;
-
-  margin: 12px 0;
-
-}
-
-input, select { margin-right: 7px; }
-
 button {
 
   background: #78968a;
@@ -72,9 +62,11 @@ button {
 
   border-radius: 9px;
 
-  padding: 12px 16px;
+  padding: 12px 17px;
 
   margin: 6px 4px 6px 0;
+
+  font-size: 15px;
 
   cursor: pointer;
 
@@ -82,33 +74,51 @@ button {
 
 button:disabled {
 
-  opacity: .6;
+  opacity: .5;
 
-  cursor: wait;
+  cursor: not-allowed;
 
 }
 
-.persona, .solicitud {
+select {
 
-  border: 1px solid #e1e7e1;
+  padding: 10px;
 
-  background: #edf1ed;
+  border: 1px solid #ccc;
 
-  padding: 14px;
+  border-radius: 8px;
 
-  border-radius: 10px;
+  margin: 6px 0 12px;
+
+  width: 100%;
+
+}
+
+label { display: block; margin: 10px 0; }
+
+.tema { display: inline-block; margin: 5px 12px 5px 0; }
+
+#mensaje {
+
+  padding: 12px;
+
+  border-radius: 8px;
 
   margin: 12px 0;
 
+  background: #edf1ed;
+
 }
 
-.error { color: #a33b35; }
+.persona {
 
-.correcto { color: #426d55; }
+  border-top: 1px solid #e5e5e5;
 
-.aviso { color: #805c35; }
+  padding: 12px 0;
 
-a { color: #526f63; }
+}
+
+.pequeno { font-size: 14px; color: #68736e; }
 
 </style>
 
@@ -120,63 +130,67 @@ a { color: #526f63; }
 
 <h1>Conocer personas</h1>
 
-<p>Encuentra personas con intereses similares y de tu misma franja de edad.</p>
+<p>Un espacio para compartir, escuchar y encontrar personas con inquietudes similares.</p>
+
+<div id="mensaje">Cargando tu comunidad...</div>
 
 <section class="card">
 
 <h2>Mis preferencias</h2>
 
-<h3>¿Cómo quieres participar?</h3>
+<label for="modo">¿Cómo quieres participar?</label>
 
-<label><input type="radio" name="modo" value="hablar"> Quiero hablar</label>
+<select id="modo">
 
-<label><input type="radio" name="modo" value="escuchar"> Quiero escuchar</label>
+  <option value="hablar">Quiero hablar</option>
 
-<label><input type="radio" name="modo" value="ambas"> Ambas cosas</label>
+  <option value="escuchar">Quiero escuchar</option>
 
-<h3>¿Cuántas personas prefieres?</h3>
-
-<select id="numeroPersonas">
-
-<option value="1">Una persona</option>
-
-<option value="2">Dos personas</option>
-
-<option value="3">Tres personas</option>
-
-<option value="grupo">Un grupo</option>
-
-<option value="indiferente">Me da igual el número</option>
+  <option value="ambas">Ambas cosas</option>
 
 </select>
 
-<h3>¿Qué temas te interesan?</h3>
+<label for="numero">¿Cuántas personas prefieres?</label>
+
+<select id="numero">
+
+  <option value="1">Una persona</option>
+
+  <option value="2">Dos personas</option>
+
+  <option value="3">Tres personas</option>
+
+  <option value="grupo">Un grupo</option>
+
+  <option value="indiferente">Me da igual el número</option>
+
+</select>
+
+<p>¿Qué temas te interesan?</p>
 
 <div id="temas">
 
-<label><input type="checkbox" value="Amor y sentimientos"> Amor y sentimientos</label>
+  <label class="tema"><input type="checkbox" value="Amor y sentimientos"> Amor y sentimientos</label>
 
-<label><input type="checkbox" value="Amistad"> Amistad</label>
+  <label class="tema"><input type="checkbox" value="Amistad"> Amistad</label>
 
-<label><input type="checkbox" value="Familia"> Familia</label>
+  <label class="tema"><input type="checkbox" value="Familia"> Familia</label>
 
-<label><input type="checkbox" value="Desahogo"> Desahogo</label>
+  <label class="tema"><input type="checkbox" value="Desahogo"> Desahogo</label>
 
-<label><input type="checkbox" value="Vida y experiencias"> Vida y experiencias</label>
+  <label class="tema"><input type="checkbox" value="Vida y experiencias"> Vida y experiencias</label>
 
-<label><input type="checkbox" value="Diversión y ocio"> Diversión y ocio</label>
+  <label class="tema"><input type="checkbox" value="Diversión y ocio"> Diversión y ocio</label>
 
-<label><input type="checkbox" value="Aficiones"> Aficiones</label>
+  <label class="tema"><input type="checkbox" value="Aficiones"> Aficiones</label>
 
-<label><input type="checkbox" value="Trabajo y estudios"> Trabajo y estudios</label>
+  <label class="tema"><input type="checkbox" value="Trabajo y estudios"> Trabajo y estudios</label>
 
-<label><input type="checkbox" value="Otros temas"> Otros temas</label>
+  <label class="tema"><input type="checkbox" value="Otros temas"> Otros temas</label>
 
 </div>
 
-<button id="guardarBtn" onclick="guardarPreferencias()">Guardar preferencias</button>
-
-<p id="estadoPreferencias" aria-live="polite"></p>
+<button id="guardar" onclick="guardarPreferencias()">Guardar preferencias</button>
 
 </section>
 
@@ -184,25 +198,29 @@ a { color: #526f63; }
 
 <h2>Personas con intereses similares</h2>
 
-<p>Buscaremos personas de tu misma franja de edad.</p>
+<p class="pequeno">Solo se mostrarán personas de tu misma franja de edad.</p>
 
-<button id="buscarBtn" onclick="buscarPersonas()">Buscar personas</button>
+<button id="buscar" onclick="buscarPersonas()">Buscar personas</button>
 
-<div id="resultados" aria-live="polite"></div>
+<div id="resultados"></div>
 
 </section>
 
 <section class="card">
 
-<h2>Solicitudes de encuentro</h2>
+<h2>Solicitudes recibidas</h2>
 
-<button id="actualizarBtn" onclick="cargarSolicitudes()">Actualizar solicitudes</button>
-
-<div id="solicitudes" aria-live="polite"></div>
+<div id="solicitudes">Cargando solicitudes...</div>
 
 </section>
 
-<p><a href="comunidad.html">Volver a mi comunidad</a></p>
+<p class="pequeno">
+
+SiTe es un espacio de escucha y compañía. No sustituye la atención psicológica ni los servicios de emergencia.
+
+</p>
+
+<button onclick="location.href='comunidad.html'">Volver a mi comunidad</button>
 
 </main>
 
@@ -212,115 +230,77 @@ const SUPABASE_URL = "https://yayccluspgbxltlpfmzn.supabase.co";
 
 const SUPABASE_KEY = "sb_publishable_XkVfHTjGqGwLXL_SQS-isQ_FX5jSP4R";
 
-const cliente = window.supabase.createClient(
-
-  SUPABASE_URL,
-
-  SUPABASE_KEY
-
-);
+const cliente = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let usuarioActual = null;
 
-let franjaActual = null;
+let franjaActual = "";
 
-function mostrar(id, mensaje, clase = "") {
+let perfilActual = null;
 
-  const elemento = document.getElementById(id);
+function avisar(texto) {
 
-  elemento.className = clase;
-
-  elemento.textContent = mensaje;
+  document.getElementById("mensaje").textContent = texto;
 
 }
 
-function obtenerTemas() {
+function escapar(texto) {
 
-  return [...document.querySelectorAll("#temas input:checked")]
+  return String(texto ?? "").replace(/[&<>"']/g, caracter => ({
 
-    .map(c => c.value);
+    "&": "&amp;",
 
-}
+    "<": "&lt;",
 
-// Generar UUID para cada conversación nueva.
+    ">": "&gt;",
 
-function generarUUID() {
+    '"': "&quot;",
 
-  if (crypto.randomUUID) {
+    "'": "&#039;"
 
-    return crypto.randomUUID();
-
-  }
-
-  const bytes = new Uint8Array(16);
-
-  crypto.getRandomValues(bytes);
-
-  bytes[6] = (bytes[6] & 0x0f) | 0x40;
-
-  bytes[8] = (bytes[8] & 0x3f) | 0x80;
-
-  const hex = [...bytes].map(b => b.toString(16).padStart(2, "0"));
-
-  return (
-
-    hex.slice(0, 4).join("") + "-" +
-
-    hex.slice(4, 6).join("") + "-" +
-
-    hex.slice(6, 8).join("") + "-" +
-
-    hex.slice(8, 10).join("") + "-" +
-
-    hex.slice(10, 16).join("")
-
-  );
+  })[caracter]);
 
 }
-
-// INICIAR Y COMPROBAR PERFIL
 
 async function iniciar() {
 
   try {
 
-    const { data, error } = await cliente.auth.getUser();
+    const { data: sesion, error: errorSesion } =
 
-    if (error || !data.user) {
+      await cliente.auth.getUser();
 
-      mostrar("resultados", "Tu sesión no está iniciada. Entra en SiTe.", "error");
+    if (errorSesion) throw errorSesion;
 
-      mostrar("solicitudes", "Inicia sesión para consultar tus solicitudes.", "aviso");
+    usuarioActual = sesion.user;
+
+    if (!usuarioActual) {
+
+      avisar("Debes iniciar sesión para continuar.");
 
       return;
 
     }
 
-    usuarioActual = data.user;
-
-    const { data: perfil, error: errorPerfil } = await cliente
+    const { data: perfil, error } = await cliente
 
       .from("perfiles")
 
-      .select('"Franja-edad",alias')
+      .select('"Franja-edad", alias')
 
       .eq("id", usuarioActual.id)
 
       .single();
 
-    if (errorPerfil || !perfil) {
+    if (error) throw error;
 
-      mostrar("resultados", "No hemos podido comprobar tu perfil.", "error");
+    perfilActual = perfil;
 
-      return;
+    franjaActual = String(perfil['Franja-edad'] || "").toLowerCase().trim();
 
-    }
+    if (franjaActual !== "menor" && franjaActual !== "adulto") {
 
-    franjaActual = String(perfil["Franja-edad"] || "").toLowerCase();
-
-    if (!["menor", "adulto"].includes(franjaActual)) {
-
-      mostrar("resultados", "No se puede buscar hasta comprobar tu franja de edad.", "error");
+      avisar("No se ha podido identificar tu franja de edad. Revisa tu perfil.");
 
       return;
 
@@ -330,55 +310,43 @@ async function iniciar() {
 
     await cargarSolicitudes();
 
+    avisar("Ya puedes utilizar tu comunidad.");
+
   } catch (error) {
 
-    mostrar("resultados", "Error al iniciar: " + error.message, "error");
+    console.error(error);
+
+    avisar("No se han podido cargar tus datos: " + error.message);
 
   }
 
 }
 
-// CARGAR PREFERENCIAS
-
 async function cargarPreferencias() {
-
-  if (!usuarioActual) return;
 
   const { data, error } = await cliente
 
     .from("preferencias")
 
-    .select("modo,numero_personas,temas")
+    .select("modo, numero_personas, temas")
 
     .eq("user_id", usuarioActual.id)
 
     .maybeSingle();
 
-  if (error) {
-
-    mostrar("estadoPreferencias", "No se pudieron cargar las preferencias: " + error.message, "error");
-
-    return;
-
-  }
+  if (error) throw error;
 
   if (!data) return;
 
-  const radio = document.querySelector(
+  document.getElementById("modo").value = data.modo || "ambas";
 
-    `input[name="modo"][value="${data.modo}"]`
-
-  );
-
-  if (radio) radio.checked = true;
-
-  document.getElementById("numeroPersonas").value =
+  document.getElementById("numero").value =
 
     data.numero_personas || "indiferente";
 
   const temasGuardados = Array.isArray(data.temas) ? data.temas : [];
 
-  document.querySelectorAll("#temas input").forEach(c => {
+  document.querySelectorAll('#temas input[type="checkbox"]').forEach(c => {
 
     c.checked = temasGuardados.includes(c.value);
 
@@ -386,37 +354,19 @@ async function cargarPreferencias() {
 
 }
 
-// GUARDAR PREFERENCIAS
-
 async function guardarPreferencias() {
 
-  if (!usuarioActual || !franjaActual) {
-
-    mostrar("estadoPreferencias", "No se ha podido comprobar tu sesión y edad.", "error");
-
-    return;
-
-  }
-
-  const modo = document.querySelector('input[name="modo"]:checked')?.value;
-
-  const numero = document.getElementById("numeroPersonas").value;
-
-  const temas = obtenerTemas();
-
-  if (!modo || temas.length === 0) {
-
-    mostrar("estadoPreferencias", "Selecciona cómo quieres participar y al menos un tema.", "error");
-
-    return;
-
-  }
-
-  const boton = document.getElementById("guardarBtn");
-
-  boton.disabled = true;
-
   try {
+
+    const modo = document.getElementById("modo").value;
+
+    const numero = document.getElementById("numero").value;
+
+    const temas = Array.from(
+
+      document.querySelectorAll('#temas input[type="checkbox"]:checked')
+
+    ).map(c => c.value);
 
     const { error } = await cliente
 
@@ -434,55 +384,35 @@ async function guardarPreferencias() {
 
         franja_edad: franjaActual
 
-      }, {
+      }, { onConflict: "user_id" });
 
-        onConflict: "user_id"
+    if (error) throw error;
 
-      });
-
-    if (error) {
-
-      mostrar("estadoPreferencias", "No se pudieron guardar las preferencias: " + error.message, "error");
-
-      return;
-
-    }
-
-    mostrar("estadoPreferencias", "Tus preferencias se han guardado correctamente.", "correcto");
+    avisar("Tus preferencias se han guardado.");
 
   } catch (error) {
 
-    mostrar("estadoPreferencias", "Error: " + error.message, "error");
+    console.error(error);
 
-  } finally {
-
-    boton.disabled = false;
+    avisar("No se pudieron guardar las preferencias: " + error.message);
 
   }
 
 }
 
-// BUSCAR PERSONAS COMPATIBLES
-
 async function buscarPersonas() {
 
-  const contenedor = document.getElementById("resultados");
+  const boton = document.getElementById("buscar");
 
-  if (!usuarioActual || !franjaActual) {
-
-    mostrar("resultados", "Inicia sesión y comprueba tu franja de edad.", "error");
-
-    return;
-
-  }
-
-  const boton = document.getElementById("buscarBtn");
-
-  boton.disabled = true;
-
-  contenedor.textContent = "Buscando personas compatibles...";
+  const resultados = document.getElementById("resultados");
 
   try {
+
+    boton.disabled = true;
+
+    resultados.textContent = "Buscando personas...";
+
+    await guardarPreferencias();
 
     const { data, error } = await cliente.rpc(
 
@@ -490,71 +420,61 @@ async function buscarPersonas() {
 
     );
 
-    if (error) {
+    if (error) throw error;
 
-      mostrar("resultados", "Error en la búsqueda: " + error.message, "error");
+    resultados.innerHTML = "";
+
+    const personas = (data || []).filter(p =>
+
+      p.receptor_id && p.receptor_id !== usuarioActual.id
+
+    );
+
+    if (!personas.length) {
+
+      resultados.textContent = "Todavía no hay personas disponibles con tus preferencias.";
 
       return;
 
     }
 
-    contenedor.replaceChildren();
+    personas.forEach(persona => {
 
-    if (!Array.isArray(data) || data.length === 0) {
+      const bloque = document.createElement("div");
 
-      mostrar("resultados", "Todavía no encontramos coincidencias. Puedes intentarlo más adelante.");
+      bloque.className = "persona";
 
-      return;
+      const alias = escapar(persona.alias || "Usuario");
 
-    }
+      const temas = Array.isArray(persona.temas_comunes)
 
-    let encontradas = 0;
-
-    data.forEach(persona => {
-
-      if (!persona.receptor_id || persona.receptor_id === usuarioActual.id) return;
-
-      encontradas++;
-
-      const tarjeta = document.createElement("div");
-
-      tarjeta.className = "persona";
-
-      const alias = document.createElement("h3");
-
-      alias.textContent = persona.alias || "Persona de la comunidad";
-
-      const temas = document.createElement("p");
-
-      const comunes = Array.isArray(persona.temas_comunes)
-
-        ? persona.temas_comunes.join(", ")
+        ? persona.temas_comunes.map(escapar).join(", ")
 
         : "";
 
-      temas.textContent = "Temas en común: " + comunes;
+      bloque.innerHTML = `
 
-      const botonSolicitud = document.createElement("button");
+        <strong>${alias}</strong>
 
-      botonSolicitud.textContent = "Proponer encuentro";
+        <p class="pequeno">Temas en común: ${temas || "Todavía no hay temas comunes"}</p>
 
-      botonSolicitud.onclick = () => enviarSolicitud(persona.receptor_id, botonSolicitud);
+        <button type="button">Enviar solicitud</button>
 
-      tarjeta.append(alias, temas, botonSolicitud);
+      `;
 
-      contenedor.appendChild(tarjeta);
+      bloque.querySelector("button").onclick = () =>
+
+        enviarSolicitud(persona.receptor_id);
+
+      resultados.appendChild(bloque);
 
     });
 
-    if (encontradas === 0) {
-
-      mostrar("resultados", "La búsqueda no ha devuelto identificadores de personas. Hay que revisar la función SQL.", "aviso");
-
-    }
-
   } catch (error) {
 
-    mostrar("resultados", "Error inesperado en la búsqueda: " + error.message, "error");
+    console.error(error);
+
+    resultados.textContent = "No se pudo realizar la búsqueda: " + error.message;
 
   } finally {
 
@@ -564,43 +484,57 @@ async function buscarPersonas() {
 
 }
 
-// ENVIAR SOLICITUD
-
-async function enviarSolicitud(receptorId, boton) {
-
-  if (!usuarioActual || !receptorId || receptorId === usuarioActual.id) return;
-
-  boton.disabled = true;
+async function enviarSolicitud(receptorId) {
 
   try {
 
-    const { data: existente, error: errorConsulta } = await cliente
+    if (!receptorId || receptorId === usuarioActual.id) return;
 
-      .from("solicitudes_encuentro")
+    const { data: perfilDestino, error: errorPerfil } = await cliente
 
-      .select("id")
+      .from("perfiles")
 
-      .eq("emisor_id", usuarioActual.id)
+      .select('"Franja-edad"')
 
-      .eq("receptor_id", receptorId)
+      .eq("id", receptorId)
 
-      .eq("estado", "pendiente")
+      .single();
 
-      .maybeSingle();
+    if (errorPerfil) throw errorPerfil;
 
-    if (errorConsulta) {
+    const edadDestino = String(
 
-      alert("No se pudo comprobar la solicitud: " + errorConsulta.message);
+      perfilDestino['Franja-edad'] || ""
+
+    ).toLowerCase().trim();
+
+    if (edadDestino !== franjaActual) {
+
+      avisar("Por seguridad, solo puedes contactar con personas de tu misma franja de edad.");
 
       return;
 
     }
 
-    if (existente) {
+    const { data: existentes, error: errorExistente } = await cliente
 
-      boton.textContent = "Solicitud pendiente";
+      .from("solicitudes_encuentro")
 
-      alert("Ya tienes una solicitud pendiente para esta persona.");
+      .select("id, estado")
+
+      .eq("emisor_id", usuarioActual.id)
+
+      .eq("receptor_id", receptorId);
+
+    if (errorExistente) throw errorExistente;
+
+    if ((existentes || []).some(s =>
+
+      s.estado === "pendiente" || s.estado === "aceptada"
+
+    )) {
+
+      avisar("Ya existe una solicitud con esta persona.");
 
       return;
 
@@ -620,129 +554,99 @@ async function enviarSolicitud(receptorId, boton) {
 
       });
 
-    if (error) {
+    if (error) throw error;
 
-      alert("No se pudo enviar la solicitud: " + error.message);
-
-      return;
-
-    }
-
-    boton.textContent = "Solicitud enviada";
-
-    alert("Solicitud enviada correctamente.");
+    avisar("Solicitud enviada.");
 
   } catch (error) {
 
-    alert("Error al enviar: " + error.message);
+    console.error(error);
 
-  } finally {
-
-    boton.disabled = false;
+    avisar("No se pudo enviar la solicitud: " + error.message);
 
   }
 
 }
-
-// CARGAR SOLICITUDES RECIBIDAS
 
 async function cargarSolicitudes() {
 
   const contenedor = document.getElementById("solicitudes");
 
-  if (!usuarioActual) return;
+  const { data: solicitudes, error } = await cliente
 
-  const boton = document.getElementById("actualizarBtn");
+    .from("solicitudes_encuentro")
 
-  boton.disabled = true;
+    .select("id, emisor_id, estado")
 
-  contenedor.textContent = "Cargando solicitudes...";
+    .eq("receptor_id", usuarioActual.id)
 
-  try {
+    .eq("estado", "pendiente");
 
-    const { data, error } = await cliente
+  if (error) throw error;
 
-      .from("solicitudes_encuentro")
+  contenedor.innerHTML = "";
 
-      .select("id,emisor_id,estado")
+  if (!solicitudes || solicitudes.length === 0) {
 
-      .eq("receptor_id", usuarioActual.id)
+    contenedor.textContent = "No tienes solicitudes pendientes.";
 
-      .eq("estado", "pendiente");
+    return;
 
-    if (error) {
+  }
 
-      mostrar("solicitudes", "No se pudieron cargar las solicitudes: " + error.message, "error");
+  for (const solicitud of solicitudes) {
 
-      return;
+    const { data: perfil, error: errorPerfil } = await cliente
 
-    }
+      .from("perfiles")
 
-    contenedor.replaceChildren();
+      .select("alias, id")
 
-    if (!data || data.length === 0) {
+      .eq("id", solicitud.emisor_id)
 
-      mostrar("solicitudes", "No tienes solicitudes pendientes.");
+      .single();
 
-      return;
+    if (errorPerfil) {
 
-    }
+      console.error(errorPerfil);
 
-    for (const solicitud of data) {
-
-      const { data: perfil, error: errorPerfil } = await cliente
-
-        .from("perfiles")
-
-        .select("alias")
-
-        .eq("id", solicitud.emisor_id)
-
-        .maybeSingle();
-
-      if (errorPerfil) console.error(errorPerfil);
-
-      const tarjeta = document.createElement("div");
-
-      tarjeta.className = "solicitud";
-
-      const nombre = document.createElement("p");
-
-      nombre.textContent = "Solicitud de " + (perfil?.alias || "una persona de SiTe");
-
-      const aceptar = document.createElement("button");
-
-      aceptar.textContent = "Aceptar";
-
-      aceptar.onclick = () => responderSolicitud(solicitud, "aceptada", aceptar);
-
-      const rechazar = document.createElement("button");
-
-      rechazar.textContent = "Rechazar";
-
-      rechazar.onclick = () => responderSolicitud(solicitud, "rechazada", rechazar);
-
-      tarjeta.append(nombre, aceptar, rechazar);
-
-      contenedor.appendChild(tarjeta);
+      continue;
 
     }
 
-  } catch (error) {
+    const bloque = document.createElement("div");
 
-    mostrar("solicitudes", "Error al consultar solicitudes: " + error.message, "error");
+    bloque.className = "persona";
 
-  } finally {
+    const alias = escapar(perfil.alias || "Usuario");
 
-    boton.disabled = false;
+    bloque.innerHTML = `
+
+      <strong>${alias}</strong>
+
+      <p>Quiere conectar contigo.</p>
+
+      <button type="button" class="aceptar">Aceptar</button>
+
+      <button type="button" class="rechazar">Rechazar</button>
+
+    `;
+
+    bloque.querySelector(".aceptar").onclick = () =>
+
+      responderSolicitud(solicitud, true);
+
+    bloque.querySelector(".rechazar").onclick = () =>
+
+      responderSolicitud(solicitud, false);
+
+    contenedor.appendChild(bloque);
 
   }
 
 }
 
-// COMPROBAR QUE LAS DOS PERSONAS TIENEN LA MISMA FRANJA
-
-async function comprobarMismaEdad(otroUsuarioId) {
+async function comprobarMismaEdad(otroUsuario) {
 
   const { data, error } = await cliente
 
@@ -750,91 +654,61 @@ async function comprobarMismaEdad(otroUsuarioId) {
 
     .select('"Franja-edad"')
 
-    .eq("id", otroUsuarioId)
+    .eq("id", otroUsuario)
 
-    .maybeSingle();
+    .single();
 
-  if (error) {
+  if (error) throw error;
 
-    throw new Error("No se pudo comprobar la edad del otro perfil: " + error.message);
+  const otraFranja = String(data['Franja-edad'] || "")
 
-  }
+    .toLowerCase().trim();
 
-  if (!data) {
-
-    throw new Error("No se ha encontrado el perfil de la otra persona.");
-
-  }
-
-  const franjaOtra = String(data["Franja-edad"] || "").toLowerCase();
-
-  if (!["menor", "adulto"].includes(franjaOtra) || franjaOtra !== franjaActual) {
-
-    throw new Error("Por protección, solo se pueden crear conversaciones entre personas de la misma franja de edad.");
-
-  }
+  return otraFranja === franjaActual;
 
 }
 
-// BUSCAR CONVERSACIÓN DE LA PAREJA
+async function buscarConversacionDeLaPareja(otroUsuario) {
 
-async function buscarConversacionDeLaPareja(otroUsuarioId) {
-
-  const consultaDirecta = await cliente
+  const primero = await cliente
 
     .from("conversaciones")
 
-    .select("id,uuid,participante_1,participante_2")
+    .select("id, uuid, participante_1, participante_2")
 
     .eq("participante_1", usuarioActual.id)
 
-    .eq("participante_2", otroUsuarioId);
+    .eq("participante_2", otroUsuario)
 
-  if (consultaDirecta.error) {
+    .limit(1);
 
-    throw new Error("No se pudo consultar la conversación: " + consultaDirecta.error.message);
+  if (primero.error) throw primero.error;
 
-  }
+  if (primero.data && primero.data.length) return primero.data[0];
 
-  const consultaInversa = await cliente
+  const segundo = await cliente
 
     .from("conversaciones")
 
-    .select("id,uuid,participante_1,participante_2")
+    .select("id, uuid, participante_1, participante_2")
 
-    .eq("participante_1", otroUsuarioId)
+    .eq("participante_1", otroUsuario)
 
-    .eq("participante_2", usuarioActual.id);
+    .eq("participante_2", usuarioActual.id)
 
-  if (consultaInversa.error) {
+    .limit(1);
 
-    throw new Error("No se pudo consultar la conversación: " + consultaInversa.error.message);
+  if (segundo.error) throw segundo.error;
 
-  }
+  if (segundo.data && segundo.data.length) return segundo.data[0];
 
-  const conversaciones = [
-
-    ...(consultaDirecta.data || []),
-
-    ...(consultaInversa.data || [])
-
-  ];
-
-  if (conversaciones.length > 1) {
-
-    throw new Error("Hay conversaciones duplicadas entre estas dos personas. Hay que revisarlas antes de continuar.");
-
-  }
-
-  return conversaciones.length === 1 ? conversaciones[0] : null;
+  return null;
 
 }
 
-// CREAR CONVERSACIÓN CON UUID EXPLÍCITO
-
 async function crearConversacion(solicitud) {
 
-  const uuidNuevo = generarUUID();
+  const uuid = crypto.randomUUID();
 
   const { data, error } = await cliente
 
@@ -842,7 +716,7 @@ async function crearConversacion(solicitud) {
 
     .insert({
 
-      uuid: uuidNuevo,
+      uuid: uuid,
 
       solicitud_id: solicitud.id,
 
@@ -852,39 +726,23 @@ async function crearConversacion(solicitud) {
 
     })
 
-    .select("id,uuid,participante_1,participante_2")
+    .select("id, uuid, participante_1, participante_2")
 
     .single();
 
-  if (error) {
-
-    throw new Error("No se pudo crear la conversación: " + error.message);
-
-  }
-
-  if (!data || !data.uuid) {
-
-    throw new Error("La conversación se creó sin devolver un UUID.");
-
-  }
+  if (error) throw error;
 
   return data;
 
 }
 
-// ACEPTAR O RECHAZAR SOLICITUD
-
-async function responderSolicitud(solicitud, nuevoEstado, boton) {
-
-  if (!usuarioActual) return;
-
-  boton.disabled = true;
+async function responderSolicitud(solicitud, aceptar) {
 
   try {
 
-    if (nuevoEstado === "rechazada") {
+    if (!aceptar) {
 
-      const { data: rechazada, error } = await cliente
+      const { error } = await cliente
 
         .from("solicitudes_encuentro")
 
@@ -892,21 +750,11 @@ async function responderSolicitud(solicitud, nuevoEstado, boton) {
 
         .eq("id", solicitud.id)
 
-        .eq("receptor_id", usuarioActual.id)
+        .eq("receptor_id", usuarioActual.id);
 
-        .eq("estado", "pendiente")
+      if (error) throw error;
 
-        .select("id")
-
-        .maybeSingle();
-
-      if (error || !rechazada) {
-
-        throw new Error(error?.message || "La solicitud ya no está pendiente.");
-
-      }
-
-      alert("Solicitud rechazada.");
+      avisar("Solicitud rechazada.");
 
       await cargarSolicitudes();
 
@@ -914,15 +762,21 @@ async function responderSolicitud(solicitud, nuevoEstado, boton) {
 
     }
 
-    // Antes de crear el chat, verificar la franja de edad.
+    const mismaEdad = await comprobarMismaEdad(solicitud.emisor_id);
 
-    await comprobarMismaEdad(solicitud.emisor_id);
+    if (!mismaEdad) {
 
-    // Reutilizar la conversación si ya existe.
+      avisar("Por seguridad, no se puede aceptar una solicitud de otra franja de edad.");
 
-    let conversacion = await buscarConversacionDeLaPareja(solicitud.emisor_id);
+      return;
 
-    // Si no existe, crearla con un UUID generado.
+    }
+
+    let conversacion = await buscarConversacionDeLaPareja(
+
+      solicitud.emisor_id
+
+    );
 
     if (!conversacion) {
 
@@ -930,15 +784,7 @@ async function responderSolicitud(solicitud, nuevoEstado, boton) {
 
     }
 
-    if (!conversacion.uuid) {
-
-      throw new Error("No se ha encontrado un UUID válido para el chat.");
-
-    }
-
-    // Aceptar la solicitud solo después de disponer de conversación.
-
-    const { data: aceptada, error: errorEstado } = await cliente
+    const { error } = await cliente
 
       .from("solicitudes_encuentro")
 
@@ -946,21 +792,11 @@ async function responderSolicitud(solicitud, nuevoEstado, boton) {
 
       .eq("id", solicitud.id)
 
-      .eq("receptor_id", usuarioActual.id)
+      .eq("receptor_id", usuarioActual.id);
 
-      .eq("estado", "pendiente")
+    if (error) throw error;
 
-      .select("id")
-
-      .maybeSingle();
-
-    if (errorEstado || !aceptada) {
-
-      throw new Error(errorEstado?.message || "No se pudo confirmar la aceptación de la solicitud.");
-
-    }
-
-    window.location.href =
+    location.href =
 
       "comunicacion.html?conversacion=" +
 
@@ -968,17 +804,13 @@ async function responderSolicitud(solicitud, nuevoEstado, boton) {
 
   } catch (error) {
 
-    boton.disabled = false;
+    console.error(error);
 
-    alert("No se pudo completar la operación: " + error.message);
-
-    await cargarSolicitudes();
+    avisar("No se pudo completar la solicitud: " + error.message);
 
   }
 
 }
-
-// INICIAR PÁGINA
 
 iniciar();
 
