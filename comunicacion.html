@@ -32,13 +32,7 @@ body {
 
 }
 
-main {
-
-  max-width: 700px;
-
-  margin: auto;
-
-}
+main { max-width: 700px; margin: auto; }
 
 h1 { text-align: center; }
 
@@ -298,6 +292,8 @@ let usuarioActual = null;
 
 let conversacionActual = null;
 
+let otroParticipanteActual = null;
+
 let enviando = false;
 
 let aliasParticipantes = {};
@@ -322,13 +318,37 @@ function informar(mensaje) {
 
 function bloquearEnvio(bloquear) {
 
-  botonEnviar.disabled = bloquear || !conversacionActual;
+  const deshabilitado =
 
-  texto.disabled = bloquear || !conversacionActual;
+    bloquear || !conversacionActual || !usuarioActual;
+
+  botonEnviar.disabled = deshabilitado;
+
+  texto.disabled = deshabilitado;
+
+}
+
+function escaparHTML(valor) {
+
+  return String(valor ?? '').replace(/[&<>"']/g, c => ({
+
+    '&': '&amp;',
+
+    '<': '&lt;',
+
+    '>': '&gt;',
+
+    '"': '&quot;',
+
+    "'": '&#039;'
+
+  })[c]);
 
 }
 
 async function iniciar() {
+
+  bloquearEnvio(true);
 
   try {
 
@@ -350,7 +370,7 @@ async function iniciar() {
 
     usuarioActual = data.user;
 
-    await cargarConversaciones();
+    // Primero intentamos abrir el enlace directo.
 
     const parametros = new URLSearchParams(location.search);
 
@@ -363,6 +383,28 @@ async function iniciar() {
     } else {
 
       informar('Selecciona una conversación para comenzar.');
+
+    }
+
+    // La lista se carga independientemente de la apertura.
+
+    try {
+
+      await cargarConversaciones();
+
+    } catch (errorLista) {
+
+      console.error(errorLista);
+
+      lista.textContent =
+
+        'No se pudo cargar la lista de conversaciones.';
+
+      informar(
+
+        'No se pudo cargar la lista: ' + errorLista.message
+
+      );
 
     }
 
@@ -396,11 +438,13 @@ async function cargarAlias(otroId) {
 
   if (error) throw error;
 
-  const nombre = data && data.alias
+  const nombre =
 
-    ? data.alias
+    data && data.alias
 
-    : 'Persona de la comunidad';
+      ? data.alias
+
+      : 'Persona de la comunidad';
 
   aliasParticipantes[otroId] = nombre;
 
@@ -460,7 +504,9 @@ async function cargarConversaciones() {
 
     }
 
-    boton.onclick = () => abrirConversacion(conversacion.uuid);
+    boton.onclick = () =>
+
+      abrirConversacion(conversacion.uuid);
 
     lista.appendChild(boton);
 
@@ -474,7 +520,7 @@ async function abrirConversacion(uuid) {
 
   try {
 
-    informar('Abriendo conversación...');
+    informar('Comprobando conversación...');
 
     const { data, error } = await cliente
 
@@ -490,33 +536,39 @@ async function abrirConversacion(uuid) {
 
     if (!data) {
 
-      throw new Error('No se encontró la conversación.');
+      throw new Error(
+
+        'No se encontró la conversación o no tienes acceso.'
+
+      );
 
     }
 
-    if (
+    const soyParticipante1 =
 
-      data.participante_1 !== usuarioActual.id &&
+      data.participante_1 === usuarioActual.id;
 
-      data.participante_2 !== usuarioActual.id
+    const soyParticipante2 =
 
-    ) {
+      data.participante_2 === usuarioActual.id;
+
+    if (!soyParticipante1 && !soyParticipante2) {
 
       throw new Error('No tienes acceso a esta conversación.');
 
     }
 
-    const otroId =
+    const otroId = soyParticipante1
 
-      data.participante_1 === usuarioActual.id
+      ? data.participante_2
 
-        ? data.participante_2
-
-        : data.participante_1;
+      : data.participante_1;
 
     const nombre = await cargarAlias(otroId);
 
     conversacionActual = data.uuid;
+
+    otroParticipanteActual = otroId;
 
     titulo.textContent = 'Conversación con ' + nombre;
 
@@ -532,15 +584,41 @@ async function abrirConversacion(uuid) {
 
     );
 
-    await cargarConversaciones();
-
     await cargarMensajes();
+
+    // Si falla la lista, la conversación sigue abierta.
+
+    try {
+
+      await cargarConversaciones();
+
+    } catch (errorLista) {
+
+      console.error(errorLista);
+
+      informar(
+
+        'Conversación abierta. No se pudo actualizar la lista.'
+
+      );
+
+    }
 
   } catch (error) {
 
     console.error(error);
 
-    informar('No se pudo abrir la conversación: ' + error.message);
+    conversacionActual = null;
+
+    otroParticipanteActual = null;
+
+    bloquearEnvio(true);
+
+    informar(
+
+      'No se pudo abrir la conversación: ' + error.message
+
+    );
 
   }
 
@@ -548,7 +626,13 @@ async function abrirConversacion(uuid) {
 
 async function cargarMensajes() {
 
-  if (!conversacionActual || !usuarioActual) return;
+  if (!conversacionActual || !usuarioActual) {
+
+    informar('Primero selecciona una conversación.');
+
+    return;
+
+  }
 
   mensajes.textContent = 'Cargando mensajes...';
 
@@ -558,7 +642,11 @@ async function cargarMensajes() {
 
       .from('mensajes')
 
-      .select('id, conversacion_id_at, contenido, created_at, emisor_id')
+      .select(
+
+        'id, conversacion_id_at, contenido, created_at, emisor_id'
+
+      )
 
       .eq('conversacion_id_at', conversacionActual)
 
@@ -580,15 +668,13 @@ async function cargarMensajes() {
 
     }
 
-    const otroId = document.querySelector('#titulo')
-
-      .textContent.replace('Conversación con ', '');
-
-    data.forEach(m => {
+    for (const m of data) {
 
       const bloque = document.createElement('div');
 
-      bloque.className = 'mensaje' +
+      bloque.className =
+
+        'mensaje' +
 
         (m.emisor_id === usuarioActual.id ? ' mio' : '');
 
@@ -596,9 +682,19 @@ async function cargarMensajes() {
 
       alias.className = 'alias';
 
-      alias.textContent =
+      if (m.emisor_id === usuarioActual.id) {
 
-        m.emisor_id === usuarioActual.id ? 'Tú' : otroId;
+        alias.textContent = 'Tú';
+
+      } else if (m.emisor_id === otroParticipanteActual) {
+
+        alias.textContent = await cargarAlias(m.emisor_id);
+
+      } else {
+
+        alias.textContent = 'Participante';
+
+      }
 
       const contenido = document.createElement('div');
 
@@ -622,7 +718,7 @@ async function cargarMensajes() {
 
       mensajes.appendChild(bloque);
 
-    });
+    }
 
     mensajes.scrollTop = mensajes.scrollHeight;
 
@@ -634,7 +730,7 @@ async function cargarMensajes() {
 
     mensajes.textContent = 'No se pudieron cargar los mensajes.';
 
-    informar(error.message);
+    informar('Error al cargar: ' + error.message);
 
   }
 
@@ -668,7 +764,9 @@ async function enviarMensaje() {
 
     bloquearEnvio(true);
 
-    informar('Enviando mensaje...');
+    informar('Comprobando permisos...');
+
+    // Comprobar que seguimos siendo participantes.
 
     const { data: conversacion, error: errorConversacion } =
 
@@ -698,7 +796,11 @@ async function enviarMensaje() {
 
     ) {
 
-      throw new Error('No tienes permiso para enviar mensajes aquí.');
+      throw new Error(
+
+        'No tienes permiso para enviar mensajes aquí.'
+
+      );
 
     }
 
