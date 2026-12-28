@@ -86,6 +86,14 @@
 
       font-size: 16px;
 
+      cursor: pointer;
+
+    }
+
+    button:disabled {
+
+      opacity: 0.6;
+
     }
 
   </style>
@@ -102,103 +110,206 @@
 
     <p>Puedes elegir tantos como quieras.</p>
 
-    <label class="opcion"><input type="checkbox" value="Amor y sentimientos">Amor y sentimientos</label>
+    <label class="opcion">
 
-    <label class="opcion"><input type="checkbox" value="Amistad">Amistad</label>
+      <input type="checkbox" value="Amor y sentimientos">
 
-    <label class="opcion"><input type="checkbox" value="Familia">Familia</label>
+      Amor y sentimientos
 
-    <label class="opcion"><input type="checkbox" value="Desahogo">Desahogo</label>
+    </label>
 
-    <label class="opcion"><input type="checkbox" value="Vida y experiencias">Vida y experiencias</label>
+    <label class="opcion">
 
-    <label class="opcion"><input type="checkbox" value="Diversión y ocio">Diversión y ocio</label>
+      <input type="checkbox" value="Amistad">
 
-    <label class="opcion"><input type="checkbox" value="Aficiones">Aficiones</label>
+      Amistad
 
-    <label class="opcion"><input type="checkbox" value="Trabajo y estudios">Trabajo y estudios</label>
+    </label>
 
-    <label class="opcion"><input type="checkbox" value="Otros temas">Otros temas</label>
+    <label class="opcion">
 
-    <button onclick="continuar()">Continuar</button>
+      <input type="checkbox" value="Familia">
+
+      Familia
+
+    </label>
+
+    <label class="opcion">
+
+      <input type="checkbox" value="Desahogo">
+
+      Desahogo
+
+    </label>
+
+    <label class="opcion">
+
+      <input type="checkbox" value="Vida y experiencias">
+
+      Vida y experiencias
+
+    </label>
+
+    <label class="opcion">
+
+      <input type="checkbox" value="Diversión y ocio">
+
+      Diversión y ocio
+
+    </label>
+
+    <label class="opcion">
+
+      <input type="checkbox" value="Aficiones">
+
+      Aficiones
+
+    </label>
+
+    <label class="opcion">
+
+      <input type="checkbox" value="Trabajo y estudios">
+
+      Trabajo y estudios
+
+    </label>
+
+    <label class="opcion">
+
+      <input type="checkbox" value="Otros temas">
+
+      Otros temas
+
+    </label>
+
+    <button id="continuarBtn" onclick="continuar()">
+
+      Continuar
+
+    </button>
 
     <p id="mensaje"></p>
 
   </div>
 
-<script type="module">
+  <script type="module">
 
-import { supabaseClient } from './supabase.js';
+    import { supabaseClient } from './supabase.js';
 
-async function continuar() {
+    async function continuar() {
 
-  const mensaje = document.getElementById('mensaje');
+      const mensaje = document.getElementById('mensaje');
 
-  const { data, error: errorSesion } =
+      const boton = document.getElementById('continuarBtn');
 
-    await supabaseClient.auth.getUser();
+      boton.disabled = true;
 
-  if (errorSesion || !data.user) {
+      try {
 
-    mensaje.textContent = 'No encontramos tu sesión. Vuelve a iniciar sesión.';
+        const { data, error: errorSesion } =
 
-    return;
+          await supabaseClient.auth.getUser();
 
-  }
+        if (errorSesion || !data.user) {
 
-  const seleccionados = Array.from(
+          mensaje.textContent =
 
-    document.querySelectorAll('input[type="checkbox"]:checked')
+            'No encontramos tu sesión. Vuelve a iniciar sesión.';
 
-  ).map(c => c.value);
+          return;
 
-  if (seleccionados.length === 0) {
+        }
 
-    mensaje.textContent = 'Elige al menos un tema para continuar.';
+        const usuario = data.user;
 
-    return;
+        const seleccionados = Array.from(
 
-  }
+          document.querySelectorAll(
 
-  mensaje.textContent = 'Guardando tus temas...';
+            'input[type="checkbox"]:checked'
 
-  const { data: guardados, error } = await supabaseClient
+          )
 
-    .from('participaciones')
+        ).map(c => c.value);
 
-    .update({ temas: seleccionados })
+        if (seleccionados.length === 0) {
 
-    .eq('user_id', data.user.id)
+          mensaje.textContent =
 
-    .select('id');
+            'Elige al menos un tema para continuar.';
 
-  if (error) {
+          return;
 
-    mensaje.textContent = 'No se pudieron guardar tus temas: ' + error.message;
+        }
 
-    return;
+        mensaje.textContent = 'Guardando tus temas...';
 
-  }
+        const { data: guardados, error } =
 
-  if (!guardados || guardados.length === 0) {
+          await supabaseClient
 
-    mensaje.textContent = 'No encontramos tus preferencias de participación.';
+            .from('preferencias')
 
-    return;
+            .update({ temas: seleccionados })
 
-  }
+            .eq('user_id', usuario.id)
 
-  sessionStorage.setItem('temasSeleccionados', JSON.stringify(seleccionados));
+            .select('id');
 
-  window.location.href = 'bienvenida.html';
+        if (error) {
 
-}
+          mensaje.textContent =
 
-window.continuar = continuar;
+            'No se pudieron guardar tus temas: ' +
 
-</script>
+            error.message;
+
+          return;
+
+        }
+
+        if (!guardados || guardados.length === 0) {
+
+          mensaje.textContent =
+
+            'No encontramos tu registro en preferencias. ' +
+
+            'Necesitamos revisar el guardado del paso anterior.';
+
+          return;
+
+        }
+
+        sessionStorage.setItem(
+
+          'temasSeleccionados',
+
+          JSON.stringify(seleccionados)
+
+        );
+
+        mensaje.textContent = '¡Tus temas se han guardado!';
+
+        window.location.href = 'bienvenida.html';
+
+      } catch (error) {
+
+        mensaje.textContent =
+
+          'Ha ocurrido un error: ' + error.message;
+
+      } finally {
+
+        boton.disabled = false;
+
+      }
+
+    }
+
+    window.continuar = continuar;
+
+  </script>
 
 </body>
 
 </html>
-
