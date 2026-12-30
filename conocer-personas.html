@@ -50,13 +50,7 @@ body {
 
 }
 
-main {
-
-  max-width: 760px;
-
-  margin: auto;
-
-}
+main { max-width: 760px; margin: auto; }
 
 h1, h2 { color: var(--texto); }
 
@@ -188,11 +182,7 @@ button:disabled {
 
 }
 
-.persona strong, .solicitud strong {
-
-  font-size: 17px;
-
-}
+.persona strong, .solicitud strong { font-size: 17px; }
 
 .pequeno {
 
@@ -218,13 +208,7 @@ button:disabled {
 
 }
 
-.botones {
-
-  display: flex;
-
-  gap: 10px;
-
-}
+.botones { display: flex; gap: 10px; }
 
 .botones button { flex: 1; }
 
@@ -594,7 +578,9 @@ async function guardarPreferencias() {
 
   }
 
-  mostrar("estadoPreferencias", "Tus preferencias se han guardado correctamente.");
+  mostrar("estadoPreferencias",
+
+    "Tus preferencias se han guardado correctamente.");
 
   return true;
 
@@ -742,7 +728,11 @@ async function comprobarMismaEdad(otroUsuarioId) {
 
       otraFranja !== miFranjaEdad) {
 
-    throw new Error("No se puede realizar una conexión entre franjas de edad diferentes.");
+    throw new Error(
+
+      "No se puede realizar una conexión entre franjas de edad diferentes."
+
+    );
 
   }
 
@@ -870,7 +860,7 @@ async function cargarSolicitudes() {
 
       .from("perfiles")
 
-      .select("alias, \"Franja-edad\"")
+      .select('alias, "Franja-edad"')
 
       .eq("id", solicitud.emisor_id)
 
@@ -904,15 +894,15 @@ async function cargarSolicitudes() {
 
     aceptar.textContent = "Aceptar";
 
-    aceptar.onclick = () =>
-
-      responderSolicitud(solicitud, "aceptada", aceptar, rechazar);
-
     const rechazar = document.createElement("button");
 
     rechazar.textContent = "Rechazar";
 
     rechazar.className = "rechazar";
+
+    aceptar.onclick = () =>
+
+      responderSolicitud(solicitud, "aceptada", aceptar, rechazar);
 
     rechazar.onclick = () =>
 
@@ -986,9 +976,7 @@ async function obtenerOCrearConversacion(solicitud) {
 
   if (!error && data) return data;
 
-  // Si otra operación creó la conversación al mismo tiempo,
-
-  // intentamos recuperar la existente antes de mostrar el error.
+  // Si ya existe una conversación, intentamos recuperarla.
 
   const recuperada = await buscarConversacionDeLaPareja(otroId);
 
@@ -998,11 +986,23 @@ async function obtenerOCrearConversacion(solicitud) {
 
 }
 
-async function responderSolicitud(solicitud, nuevoEstado, botonAceptar, botonRechazar) {
+async function responderSolicitud(
+
+  solicitud,
+
+  nuevoEstado,
+
+  botonAceptar,
+
+  botonRechazar
+
+) {
 
   botonAceptar.disabled = true;
 
   botonRechazar.disabled = true;
+
+  let solicitudAceptada = false;
 
   try {
 
@@ -1010,7 +1010,7 @@ async function responderSolicitud(solicitud, nuevoEstado, botonAceptar, botonRec
 
     if (nuevoEstado === "rechazada") {
 
-      const { error } = await cliente
+      const { data, error } = await cliente
 
         .from("solicitudes_encuentro")
 
@@ -1020,9 +1020,19 @@ async function responderSolicitud(solicitud, nuevoEstado, botonAceptar, botonRec
 
         .eq("receptor_id", usuarioActual.id)
 
-        .eq("estado", "pendiente");
+        .eq("estado", "pendiente")
+
+        .select("id")
+
+        .maybeSingle();
 
       if (error) throw error;
+
+      if (!data) {
+
+        throw new Error("La solicitud ya no está pendiente o no se pudo actualizar.");
+
+      }
 
       alert("Has rechazado la solicitud.");
 
@@ -1032,11 +1042,45 @@ async function responderSolicitud(solicitud, nuevoEstado, botonAceptar, botonRec
 
     }
 
-    // Primero recuperamos o creamos una única conversación.
+    // PASO 1: aceptar primero la solicitud.
 
-    const conversacion =
+    // La política RLS exige que esté aceptada para crear la conversación.
 
-      await obtenerOCrearConversacion(solicitud);
+    const { data: solicitudActualizada, error: errorActualizar } =
+
+      await cliente
+
+        .from("solicitudes_encuentro")
+
+        .update({ estado: "aceptada" })
+
+        .eq("id", solicitud.id)
+
+        .eq("receptor_id", usuarioActual.id)
+
+        .eq("estado", "pendiente")
+
+        .select("id")
+
+        .maybeSingle();
+
+    if (errorActualizar) throw errorActualizar;
+
+    if (!solicitudActualizada) {
+
+      throw new Error(
+
+        "La solicitud ya no está pendiente o no se pudo aceptar."
+
+      );
+
+    }
+
+    solicitudAceptada = true;
+
+    // PASO 2: crear o recuperar la conversación.
+
+    const conversacion = await obtenerOCrearConversacion(solicitud);
 
     if (!conversacion || !conversacion.uuid) {
 
@@ -1044,19 +1088,7 @@ async function responderSolicitud(solicitud, nuevoEstado, botonAceptar, botonRec
 
     }
 
-    // Después registramos la aceptación.
-
-    const { error: errorActualizar } = await cliente
-
-      .from("solicitudes_encuentro")
-
-      .update({ estado: "aceptada" })
-
-      .eq("id", solicitud.id)
-
-      .eq("receptor_id", usuarioActual.id);
-
-    if (errorActualizar) throw errorActualizar;
+    // PASO 3: abrir la conversación.
 
     window.location.href =
 
@@ -1067,6 +1099,44 @@ async function responderSolicitud(solicitud, nuevoEstado, botonAceptar, botonRec
   } catch (error) {
 
     console.error("Error respondiendo solicitud:", error);
+
+    // Si la aceptación funcionó pero la conversación no pudo crearse,
+
+    // intentamos devolver la solicitud a pendiente para poder reintentarlo.
+
+    if (solicitudAceptada) {
+
+      const { error: errorReversion } = await cliente
+
+        .from("solicitudes_encuentro")
+
+        .update({ estado: "pendiente" })
+
+        .eq("id", solicitud.id)
+
+        .eq("receptor_id", usuarioActual.id)
+
+        .eq("estado", "aceptada");
+
+      if (errorReversion) {
+
+        console.error("No se pudo devolver la solicitud a pendiente:", errorReversion);
+
+        alert(
+
+          "La solicitud se ha aceptado, pero no se pudo crear la conversación. " +
+
+          "No vuelvas a enviar otra solicitud. Necesitamos revisar el error."
+
+        );
+
+        await cargarSolicitudes();
+
+        return;
+
+      }
+
+    }
 
     alert(error.message || "No se pudo completar la solicitud.");
 
