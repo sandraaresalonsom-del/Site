@@ -50,13 +50,7 @@ body {
 
 }
 
-main {
-
-  max-width: 850px;
-
-  margin: auto;
-
-}
+main { max-width: 850px; margin: auto; }
 
 h1 { text-align: center; }
 
@@ -320,9 +314,7 @@ a { color: var(--verde-oscuro); }
 
       </button>
 
-      <button id="actualizarMensajes"
-
-        onclick="cargarMensajes()">
+      <button id="actualizarMensajes" onclick="cargarMensajes()">
 
         Actualizar mensajes
 
@@ -374,6 +366,8 @@ let aliasActual = null;
 
 let aliasOtroActual = "Otra persona";
 
+let miFranjaEdad = null;
+
 let cargandoMensajes = false;
 
 function estado(id, mensaje) {
@@ -390,13 +384,19 @@ function mostrarError(error) {
 
 }
 
-async function obtenerAlias(userId) {
+function normalizarFranja(valor) {
+
+  return String(valor || "").trim().toLowerCase();
+
+}
+
+async function obtenerPerfil(userId) {
 
   const { data, error } = await cliente
 
     .from("perfiles")
 
-    .select("alias")
+    .select('"Franja-edad", alias')
 
     .eq("id", userId)
 
@@ -404,7 +404,141 @@ async function obtenerAlias(userId) {
 
   if (error) throw error;
 
-  return data?.alias || "Persona de SiTe";
+  if (!data) {
+
+    throw new Error("No se ha encontrado uno de los perfiles.");
+
+  }
+
+  return data;
+
+}
+
+async function obtenerAlias(userId) {
+
+  const perfil = await obtenerPerfil(userId);
+
+  return perfil.alias || "Persona de SiTe";
+
+}
+
+/*
+
+  Verifica:
+
+  1. Que la conversación exista.
+
+  2. Que el usuario actual sea participante.
+
+  3. Que la solicitud asociada esté aceptada.
+
+  4. Que los participantes correspondan a esa solicitud.
+
+  5. Que ambas personas pertenezcan a la misma franja de edad.
+
+*/
+
+async function validarConversacion(uuid) {
+
+  const { data: conversacion, error } = await cliente
+
+    .from("conversaciones")
+
+    .select("uuid, solicitud_id, participante_1, participante_2")
+
+    .eq("uuid", uuid)
+
+    .maybeSingle();
+
+  if (error) throw error;
+
+  if (!conversacion) {
+
+    throw new Error("No se ha encontrado esa conversación.");
+
+  }
+
+  const soyParticipante =
+
+    conversacion.participante_1 === usuarioActual.id ||
+
+    conversacion.participante_2 === usuarioActual.id;
+
+  if (!soyParticipante) {
+
+    throw new Error("No tienes permiso para acceder a esta conversación.");
+
+  }
+
+  if (!conversacion.solicitud_id) {
+
+    throw new Error("La conversación no tiene una solicitud asociada.");
+
+  }
+
+  const { data: solicitud, error: errorSolicitud } = await cliente
+
+    .from("solicitudes_encuentro")
+
+    .select("id, emisor_id, receptor_id, estado")
+
+    .eq("id", conversacion.solicitud_id)
+
+    .maybeSingle();
+
+  if (errorSolicitud) throw errorSolicitud;
+
+  if (!solicitud || solicitud.estado !== "aceptada") {
+
+    throw new Error("La solicitud asociada no está aceptada.");
+
+  }
+
+  if (
+
+    solicitud.emisor_id !== conversacion.participante_1 ||
+
+    solicitud.receptor_id !== conversacion.participante_2
+
+  ) {
+
+    throw new Error("Los participantes no coinciden con la solicitud aceptada.");
+
+  }
+
+  const perfil1 = await obtenerPerfil(conversacion.participante_1);
+
+  const perfil2 = await obtenerPerfil(conversacion.participante_2);
+
+  const franja1 = normalizarFranja(perfil1["Franja-edad"]);
+
+  const franja2 = normalizarFranja(perfil2["Franja-edad"]);
+
+  if (
+
+    !["menor", "adulto"].includes(franja1) ||
+
+    !["menor", "adulto"].includes(franja2) ||
+
+    franja1 !== franja2
+
+  ) {
+
+    throw new Error(
+
+      "No se permite abrir una conversación entre franjas de edad diferentes."
+
+    );
+
+  }
+
+  if (franja1 !== miFranjaEdad) {
+
+    throw new Error("La franja de edad no coincide con tu perfil.");
+
+  }
+
+  return conversacion;
 
 }
 
@@ -424,21 +558,29 @@ async function iniciar() {
 
       estado("estadoMensajes", "Inicia sesión para acceder a tus conversaciones.");
 
+      document.getElementById("enviarBtn").disabled = true;
+
       return;
 
     }
 
     usuarioActual = session.user;
 
-    aliasActual = await obtenerAlias(usuarioActual.id);
+    const miPerfil = await obtenerPerfil(usuarioActual.id);
+
+    aliasActual = miPerfil.alias || "Persona de SiTe";
+
+    miFranjaEdad = normalizarFranja(miPerfil["Franja-edad"]);
+
+    if (!["menor", "adulto"].includes(miFranjaEdad)) {
+
+      throw new Error("No se ha podido verificar tu franja de edad.");
+
+    }
 
     const parametros = new URLSearchParams(window.location.search);
 
     const uuidURL = parametros.get("conversacion");
-
-    // Primero intentamos abrir la conversación indicada en la URL.
-
-    // La carga de la lista no debe impedir esta apertura.
 
     if (uuidURL) {
 
@@ -448,9 +590,13 @@ async function iniciar() {
 
       } catch (errorAbrir) {
 
-        estado("estadoMensajes",
+        estado(
 
-          "No se pudo abrir la conversación: " + mostrarError(errorAbrir));
+          "estadoMensajes",
+
+          "No se pudo abrir la conversación: " + mostrarError(errorAbrir)
+
+        );
 
       }
 
@@ -474,6 +620,10 @@ async function cargarConversaciones() {
 
   const contenedor = document.getElementById("listaConversaciones");
 
+  const boton = document.getElementById("actualizarLista");
+
+  boton.disabled = true;
+
   estado("estadoLista", "Cargando conversaciones...");
 
   contenedor.innerHTML = "";
@@ -484,7 +634,7 @@ async function cargarConversaciones() {
 
       .from("conversaciones")
 
-      .select("uuid, participante_1, participante_2, created_at")
+      .select("uuid, solicitud_id, participante_1, participante_2, created_at")
 
       .or(
 
@@ -504,69 +654,97 @@ async function cargarConversaciones() {
 
     }
 
-    estado("estadoLista", "Tus conversaciones:");
+    let visibles = 0;
 
     for (const conversacion of data) {
 
-      const otroId =
-
-        conversacion.participante_1 === usuarioActual.id
-
-          ? conversacion.participante_2
-
-          : conversacion.participante_1;
-
-      if (!otroId) continue;
-
-      let alias;
-
       try {
 
-        alias = await obtenerAlias(otroId);
+        await validarConversacion(conversacion.uuid);
 
-      } catch (errorAlias) {
+        const otroId =
 
-        console.error("No se pudo cargar un alias:", errorAlias);
+          conversacion.participante_1 === usuarioActual.id
 
-        alias = "Persona de SiTe";
+            ? conversacion.participante_2
+
+            : conversacion.participante_1;
+
+        const alias = await obtenerAlias(otroId);
+
+        const elemento = document.createElement("div");
+
+        elemento.className = "conversacion";
+
+        if (conversacionActual === conversacion.uuid) {
+
+          elemento.classList.add("activa");
+
+        }
+
+        const nombre = document.createElement("strong");
+
+        nombre.textContent = alias;
+
+        const detalle = document.createElement("p");
+
+        detalle.className = "pequeno";
+
+        detalle.textContent = "Abrir conversación";
+
+        elemento.appendChild(nombre);
+
+        elemento.appendChild(detalle);
+
+        elemento.onclick = () => abrirConversacion(conversacion.uuid);
+
+        contenedor.appendChild(elemento);
+
+        visibles++;
+
+      } catch (errorValidacion) {
+
+        console.warn(
+
+          "Conversación no mostrada por falta de validación:",
+
+          errorValidacion
+
+        );
 
       }
 
-      const elemento = document.createElement("div");
+    }
 
-      elemento.className = "conversacion";
+    if (visibles === 0) {
 
-      if (conversacionActual === conversacion.uuid) {
+      estado(
 
-        elemento.classList.add("activa");
+        "estadoLista",
 
-      }
+        "No hay conversaciones disponibles que hayan superado las comprobaciones de seguridad."
 
-      const nombre = document.createElement("strong");
+      );
 
-      nombre.textContent = alias;
+    } else {
 
-      const detalle = document.createElement("p");
-
-      detalle.className = "pequeno";
-
-      detalle.textContent = "Abrir conversación";
-
-      elemento.appendChild(nombre);
-
-      elemento.appendChild(detalle);
-
-      elemento.onclick = () => abrirConversacion(conversacion.uuid);
-
-      contenedor.appendChild(elemento);
+      estado("estadoLista", "Tus conversaciones:");
 
     }
 
   } catch (error) {
 
-    estado("estadoLista",
+    estado(
 
-      "No se pudieron cargar las conversaciones: " + mostrarError(error));
+      "estadoLista",
+
+      "No se pudieron cargar las conversaciones: " + mostrarError(error)
+
+    );
+
+  } finally {
+
+    boton.disabled = false;
 
   }
 
@@ -576,39 +754,11 @@ async function abrirConversacion(uuid) {
 
   if (!usuarioActual || !uuid) return;
 
-  estado("estadoMensajes", "Abriendo conversación...");
+  estado("estadoMensajes", "Comprobando conversación...");
 
   document.getElementById("zonaChat").classList.add("oculto");
 
-  const { data, error } = await cliente
-
-    .from("conversaciones")
-
-    .select("uuid, participante_1, participante_2")
-
-    .eq("uuid", uuid)
-
-    .maybeSingle();
-
-  if (error) throw error;
-
-  if (!data) {
-
-    throw new Error("No se ha encontrado esa conversación.");
-
-  }
-
-  const soyParticipante =
-
-    data.participante_1 === usuarioActual.id ||
-
-    data.participante_2 === usuarioActual.id;
-
-  if (!soyParticipante) {
-
-    throw new Error("No tienes permiso para acceder a esta conversación.");
-
-  }
+  const data = await validarConversacion(uuid);
 
   otroParticipanteActual =
 
@@ -652,15 +802,19 @@ async function cargarMensajes() {
 
   cargandoMensajes = true;
 
-  estado("estadoMensajes", "Actualizando mensajes...");
-
   const contenedor = document.getElementById("mensajes");
 
   const boton = document.getElementById("actualizarMensajes");
 
   boton.disabled = true;
 
+  estado("estadoMensajes", "Actualizando mensajes...");
+
   try {
+
+    // Volvemos a comprobar los permisos antes de mostrar los mensajes.
+
+    await validarConversacion(conversacionActual);
 
     const { data, error } = await cliente
 
@@ -678,7 +832,13 @@ async function cargarMensajes() {
 
     if (!data || data.length === 0) {
 
-      estado("estadoMensajes", "Todavía no hay mensajes. Puedes iniciar la conversación.");
+      estado(
+
+        "estadoMensajes",
+
+        "Todavía no hay mensajes. Puedes iniciar la conversación."
+
+      );
 
       return;
 
@@ -740,9 +900,13 @@ async function cargarMensajes() {
 
   } catch (error) {
 
-    estado("estadoMensajes",
+    estado(
 
-      "No se pudieron cargar los mensajes: " + mostrarError(error));
+      "estadoMensajes",
+
+      "No se pudieron cargar los mensajes: " + mostrarError(error)
+
+    );
 
   } finally {
 
@@ -782,31 +946,9 @@ async function enviarMensaje() {
 
   try {
 
-    // Comprobamos de nuevo que la conversación pertenece al usuario.
+    // Comprobación de pertenencia, solicitud aceptada y franja de edad.
 
-    const { data: conversacion, error: errorConversacion } =
-
-      await cliente
-
-        .from("conversaciones")
-
-        .select("uuid, participante_1, participante_2")
-
-        .eq("uuid", conversacionActual)
-
-        .maybeSingle();
-
-    if (errorConversacion) throw errorConversacion;
-
-    if (!conversacion ||
-
-        (conversacion.participante_1 !== usuarioActual.id &&
-
-         conversacion.participante_2 !== usuarioActual.id)) {
-
-      throw new Error("No tienes permiso para enviar mensajes en esta conversación.");
-
-    }
+    await validarConversacion(conversacionActual);
 
     const { error } = await cliente
 
@@ -840,17 +982,23 @@ async function enviarMensaje() {
 
 }
 
-document.getElementById("textoMensaje").addEventListener("keydown", function(event) {
+document.getElementById("textoMensaje").addEventListener(
 
-  if (event.key === "Enter" && !event.shiftKey) {
+  "keydown",
 
-    event.preventDefault();
+  function(event) {
 
-    enviarMensaje();
+    if (event.key === "Enter" && !event.shiftKey) {
+
+      event.preventDefault();
+
+      enviarMensaje();
+
+    }
 
   }
 
-});
+);
 
 iniciar();
 
